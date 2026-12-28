@@ -32,8 +32,11 @@ using GitHub Copilot CLI. To use it:
    repository-relative folder path, for example
    `input/business_analysis/eu-domestic-payment`.
 4. Download the `bpmn-analysis` artifact from the completed run. It contains the
-   normalized model, linter decisions and warnings in the job log, and the HTML
-   and JSON analysis reports.
+   normalized model, linter decisions, and HTML and JSON reports. Warnings are
+   in the job log. Earlier stage snapshots (`bpmn-analysis-prepared`,
+   `bpmn-analysis-linter`, and `bpmn-analysis-normalized`) are also available,
+   including when a later stage fails. A failed stage may produce a partial
+   snapshot; GitHub may not upload it if the job is terminated or times out.
 
 The workflow does not modify the committed input. It checks that both reports
 exist and that the JSON parses; it does not independently validate the report
