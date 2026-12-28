@@ -18,7 +18,31 @@ npm test
 
 ## Agent workflow
 
-Give your coding agent access to the repository, terminal, input BPMN, and any relevant business documentation. Ask it to run the workflow below. The agent configuration is not bundled in this repository, so use the prompt with an agent that can inspect and edit workspace files and run terminal commands.
+### Run in GitHub Actions
+
+The **Analyze BPMN** workflow runs the linter and then the Business-System-Analyst
+using GitHub Copilot CLI. To use it:
+
+1. Commit a folder containing exactly one `.bpmn` file and at least one `.md` or
+   `.txt` business document. Files must be directly inside the folder.
+2. Add an Actions secret named `COPILOT_TOKEN` containing a fine-grained personal
+   access token with the **Copilot Requests** permission. The token owner needs
+   access to Copilot CLI.
+3. In **Actions > Analyze BPMN > Run workflow**, select the branch and enter the
+   repository-relative folder path, for example
+   `input/business_analysis/eu-domestic-payment`.
+4. Download the `bpmn-analysis` artifact from the completed run. It contains the
+   normalized model, linter decisions and warnings in the job log, and the HTML
+   and JSON analysis reports.
+
+The workflow does not modify the committed input. It checks that both reports
+exist and that the JSON parses; it does not independently validate the report
+against the schema or verify its BPMN references. Review the reports and warnings
+before use. Copilot processes the selected files, and workflow logs and artifacts
+may contain their content; use only data approved for this processing and access.
+Runs consume Copilot usage.
+
+For local use, give your coding agent access to the repository, terminal, input BPMN, and any relevant business documentation. The repository includes agent profiles in `.github/agents/`; alternatively, use the prompt below with an agent that can inspect and edit workspace files and run terminal commands.
 
 ```mermaid
 flowchart LR

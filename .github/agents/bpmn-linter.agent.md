@@ -1,7 +1,6 @@
 ---
 name: bpmn-linter
 description: Normalize BPMN task names, stable IDs, task types and communication between pools using the local TypeScript script.
-target: vscode   
 tools: [execute, read, edit]
 ---
 # RULES

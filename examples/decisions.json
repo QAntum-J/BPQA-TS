@@ -1,5 +1,0 @@
-[
-  { "id": "Activity_1", "name": "Enter payment details", "taskType": "userTask" },
-  { "id": "Activity_2", "name": "Submit payment request", "taskType": "serviceTask" },
-  { "id": "Activity_3", "name": "Validate payment data", "taskType": "scriptTask" }
-]
