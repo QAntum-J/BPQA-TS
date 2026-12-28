@@ -1,0 +1,919 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_FrontendAndBackend" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.54.0" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:collaboration id="Collaboration_FrontendAndBackend">
+    <bpmn:participant id="Pool_Frontend" name="Frontend" processRef="Process_Frontend" />
+    <bpmn:participant id="Pool_Backend" name="Backend" processRef="Process_Backend" />
+    <bpmn:messageFlow id="MessageFlow_SendAccountLookupRequestToAccountServiceBackendStarted" sourceRef="Task_SendAccountLookupRequestToAccountService" targetRef="StartEvent_BackendStarted" />
+    <bpmn:messageFlow id="MessageFlow_200OK" name="200 OK" sourceRef="Task_AccountServiceGETAccount" targetRef="Task_FrontendRendersPaymentForm" />
+    <bpmn:messageFlow id="MessageFlow_200OK_2" name="200 OK" sourceRef="Task_AccountServiceGETBenAccount" targetRef="Task_FrontendRendersPaymentForm" />
+    <bpmn:messageFlow id="MessageFlow_200OK_3" name="200 OK" sourceRef="Task_ProvideExchangeRate" targetRef="Task_ReceiveFXQuote" />
+    <bpmn:messageFlow id="MessageFlow_201Created" name="201 Created" sourceRef="Task_EUPaymentAdapterPOSTCreate" targetRef="Task_UserSubmitsPayment" />
+    <bpmn:messageFlow id="MessageFlow_UserSubmitsPaymentBackendStarted" sourceRef="Task_UserSubmitsPayment" targetRef="StartEvent_BackendStarted_2" />
+    <bpmn:messageFlow id="MessageFlow_FrontendSendsFXExchangeRateRequestBackendStarted" sourceRef="Task_FrontendSendsFXExchangeRateRequest" targetRef="StartEvent_BackendStarted_3" />
+    <bpmn:messageFlow id="MessageFlow_FXPaymentCreated" name="201 Created" sourceRef="Task_EUPaymentAdapterPOSTCreate" targetRef="Task_UserSubmitsFXPayment" />
+    <bpmn:messageFlow id="MessageFlow_FXUserSubmitsPaymentBackendStarted" sourceRef="Task_UserSubmitsFXPayment" targetRef="StartEvent_BackendStarted_2" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_Frontend" isExecutable="true">
+    <bpmn:startEvent id="StartEvent_FrontendStarted">
+      <bpmn:outgoing>Flow_FrontendStartedToUserOpensPayments</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Task_UserOpensPayments" name="User opens payments">
+      <bpmn:incoming>Flow_FrontendStartedToUserOpensPayments</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserOpensPaymentsToUserOpensDomesticEUPayments</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserOpensDomesticEUPayments" name="User opens Domestic EU Payments">
+      <bpmn:incoming>Flow_UserOpensPaymentsToUserOpensDomesticEUPayments</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserOpensDomesticEUPaymentsToSendAccountLookupRequestToAccountService</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sendTask id="Task_SendAccountLookupRequestToAccountService" name="Send account lookup request to Account-Service">
+      <bpmn:incoming>Flow_UserOpensDomesticEUPaymentsToSendAccountLookupRequestToAccountService</bpmn:incoming>
+      <bpmn:outgoing>Flow_SendAccountLookupRequestToAccountServiceToFrontendRendersPaymentForm</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:userTask id="Task_UserTypesBeneficiaryName" name="User types Beneficiary Name">
+      <bpmn:incoming>Flow_FrontendRendersPaymentFormToUserTypesBeneficiaryName</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserTypesBeneficiaryNameToUserSelectsDebtorAccount</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserSelectsDebtorAccount" name="User selects debtor account">
+      <bpmn:incoming>Flow_UserTypesBeneficiaryNameToUserSelectsDebtorAccount</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserSelectsDebtorAccountToUserSelectsBeneficiaryAccount</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserSelectsBeneficiaryAccount" name="User selects beneficiary account">
+      <bpmn:incoming>Flow_UserSelectsDebtorAccountToUserSelectsBeneficiaryAccount</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserSelectsBeneficiaryAccountToIsBeneficiaryAccountStored</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_IsBeneficiaryAccountStored" name="is beneficiary account stored?">
+      <bpmn:incoming>Flow_UserSelectsBeneficiaryAccountToIsBeneficiaryAccountStored</bpmn:incoming>
+      <bpmn:outgoing>Flow_IsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_UserTypesBeneficiaryAccountNumber" name="User types beneficiary account number">
+      <bpmn:incoming>Flow_IsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserTypesBeneficiaryAccountNumberToFrontendExclusiveGateway</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_SelectBeneficiaryAccountFromDropdown" name="Select beneficiary account from dropdown">
+      <bpmn:incoming>Flow_IsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue</bpmn:incoming>
+      <bpmn:outgoing>Flow_SelectBeneficiaryAccountFromDropdownToFrontendExclusiveGateway</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_FrontendExclusiveGateway">
+      <bpmn:incoming>Flow_UserTypesBeneficiaryAccountNumberToFrontendExclusiveGateway</bpmn:incoming>
+      <bpmn:incoming>Flow_SelectBeneficiaryAccountFromDropdownToFrontendExclusiveGateway</bpmn:incoming>
+      <bpmn:outgoing>Flow_FrontendExclusiveGatewayToAddBeneficiaryAddress</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_AddBeneficiaryAddress" name="Add Beneficiary Address?">
+      <bpmn:incoming>Flow_FrontendExclusiveGatewayToAddBeneficiaryAddress</bpmn:incoming>
+      <bpmn:outgoing>Flow_AddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue</bpmn:outgoing>
+      <bpmn:outgoing>Flow_AddBeneficiaryAddressToUserTypesAmountFalse</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="Task_UserTypesBeneficiaryAddress" name="User types beneficiary address">
+      <bpmn:incoming>Flow_AddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserTypesBeneficiaryAddressToUserSelectsBeneficiaryCountry</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserSelectsBeneficiaryCountry" name="User selects beneficiary country">
+      <bpmn:incoming>Flow_UserTypesBeneficiaryAddressToUserSelectsBeneficiaryCountry</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserSelectsBeneficiaryCountryToUserTypesAmount</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserTypesAmount" name="User types amount">
+      <bpmn:incoming>Flow_AddBeneficiaryAddressToUserTypesAmountFalse</bpmn:incoming>
+      <bpmn:incoming>Flow_UserSelectsBeneficiaryCountryToUserTypesAmount</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserTypesAmountToUserSelectsCurrency</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserSelectsCurrency" name="User selects currency">
+      <bpmn:incoming>Flow_UserTypesAmountToUserSelectsCurrency</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserSelectsCurrencyToUserTypesPaymentTitle</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="Task_UserTypesPaymentTitle" name="User types payment title">
+      <bpmn:incoming>Flow_UserSelectsCurrencyToUserTypesPaymentTitle</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserTypesPaymentTitleToIsTheAmountAbove10000EUR</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="Task_EUDomesticPaymentByCard" name="Display EU domestic non-instant payment card with fee information">
+      <bpmn:incoming>Flow_DebtorAccountNotInEURCreditorAccountNotInEURToEUDomesticPaymentByCard</bpmn:incoming>
+      <bpmn:incoming>Flow_DebtorAccountInEURCreditorAccountNotInEURToEUDomesticPaymentByCard</bpmn:incoming>
+      <bpmn:incoming>Flow_DebtorAccountNotInEURCreditorAccountInEURToEUDomesticPaymentByCard</bpmn:incoming>
+      <bpmn:outgoing>Flow_NonInstantCardToFXRequest</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_EUDomesticInstantPaymentByCard" name="Display EU domestic instant payment card with fee information">
+      <bpmn:incoming>Flow_DebtorAccountInEURCreditorAccountInEURToEUDomesticInstantPaymentByCard</bpmn:incoming>
+      <bpmn:outgoing>Flow_InstantCardToPaymentCreation</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DebtorAccountNotInEURCreditorAccountNotInEUR" name="Debtor account not in EUR; creditor account not in EUR">
+      <bpmn:incoming>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_DebtorAccountNotInEURCreditorAccountNotInEURToEUDomesticPaymentByCard</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DebtorAccountInEURCreditorAccountNotInEUR" name="Debtor account in EUR; creditor account not in EUR">
+      <bpmn:incoming>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountNo</bpmn:incoming>
+      <bpmn:outgoing>Flow_DebtorAccountInEURCreditorAccountNotInEURToEUDomesticPaymentByCard</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DebtorAccountNotInEURCreditorAccountInEUR" name="Debtor account not in EUR; creditor account in EUR">
+      <bpmn:incoming>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun</bpmn:incoming>
+      <bpmn:outgoing>Flow_DebtorAccountNotInEURCreditorAccountInEURToEUDomesticPaymentByCard</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_DebtorAccountInEURCreditorAccountInEUR" name="Debtor account in EUR; creditor account in EUR">
+      <bpmn:incoming>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountIn</bpmn:incoming>
+      <bpmn:outgoing>Flow_DebtorAccountInEURCreditorAccountInEURToEUDomesticInstantPaymentByCard</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies">
+      <bpmn:incoming>Flow_FrontendRendersAvailablePaymentTypesToWhatAreTheDebtorAndBeneficiaryAccountCurrencie</bpmn:incoming>
+      <bpmn:outgoing>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun_2</bpmn:outgoing>
+      <bpmn:outgoing>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountNo</bpmn:outgoing>
+      <bpmn:outgoing>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun</bpmn:outgoing>
+      <bpmn:outgoing>Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountIn</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="Task_FrontendRendersPaymentForm" name="Frontend Renders Payment Form">
+      <bpmn:incoming>Flow_SendAccountLookupRequestToAccountServiceToFrontendRendersPaymentForm</bpmn:incoming>
+      <bpmn:outgoing>Flow_FrontendRendersPaymentFormToUserTypesBeneficiaryName</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:task id="Task_FrontendRendersAvailablePaymentTypes" name="Frontend renders available payment types">
+      <bpmn:incoming>Flow_IsTheTransactionCurrencyEURToFrontendRendersAvailablePaymentTypes</bpmn:incoming>
+      <bpmn:outgoing>Flow_FrontendRendersAvailablePaymentTypesToWhatAreTheDebtorAndBeneficiaryAccountCurrencie</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_EUDomesticPaymentCannotBeCreated" name="EU domestic payment cannot be created">
+      <bpmn:incoming>Flow_IsTheAmountAbove10000EURToEUDomesticPaymentCannotBeCreated</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_IsTheAmountAbove10000EUR" name="is the amount above 10 000 EUR?">
+      <bpmn:incoming>Flow_UserTypesPaymentTitleToIsTheAmountAbove10000EUR</bpmn:incoming>
+      <bpmn:outgoing>Flow_IsTheAmountAbove10000EURToEUDomesticPaymentCannotBeCreated</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_IsTheTransactionCurrencyEUR" name="Is the transaction currency EUR?">
+      <bpmn:incoming>Flow_IsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes</bpmn:incoming>
+      <bpmn:outgoing>Flow_IsTheTransactionCurrencyEURToFrontendRendersAvailablePaymentTypes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_EUDomesticPaymentCannotBeCreated_2" name="EU domestic payment cannot be created">
+      <bpmn:incoming>Flow_IsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="EndEvent_EUDomesticPaymentCannotBeCreated_3" name="EU domestic payment cannot be created">
+      <bpmn:incoming>Flow_IsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU" name="is beneficiary bank account settled in the EU?">
+      <bpmn:incoming>Flow_IsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledInTheEUYes</bpmn:incoming>
+      <bpmn:outgoing>Flow_IsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndEvent_EUDomesticPaymentCannotBeCreated_4" name="EU domestic payment cannot be created">
+      <bpmn:incoming>Flow_IsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedNo</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:exclusiveGateway id="ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat" name="Is the beneficiary account number in IBAN format?">
+      <bpmn:incoming>Flow_IsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse</bpmn:incoming>
+      <bpmn:outgoing>Flow_IsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledInTheEUYes</bpmn:outgoing>
+      <bpmn:outgoing>Flow_IsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedNo</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:receiveTask id="Task_ReceiveFXQuote" name="Receive FX quote" messageRef="Message_FXQuote">
+      <bpmn:incoming>Flow_FXRequestToReceiveQuote</bpmn:incoming>
+      <bpmn:outgoing>Flow_ReceiveFXQuoteToReview</bpmn:outgoing>
+    </bpmn:receiveTask>
+    <bpmn:userTask id="Task_UserClicksOnCreatePayment" name="User clicks on create payment">
+      <bpmn:incoming>Flow_InstantCardToPaymentCreation</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserClicksOnCreatePaymentToFrontendReturnsModalWithEstimatedTransactionTime</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:task id="Task_FrontendReturnsModalWithEstimatedTransactionTime" name="Display estimated processing time">
+      <bpmn:incoming>Flow_UserClicksOnCreatePaymentToFrontendReturnsModalWithEstimatedTransactionTime</bpmn:incoming>
+      <bpmn:outgoing>Flow_FrontendReturnsModalWithEstimatedTransactionTimeToUserSubmitsPayment</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:userTask id="Task_UserSubmitsPayment" name="User submits payment">
+      <bpmn:incoming>Flow_FrontendReturnsModalWithEstimatedTransactionTimeToUserSubmitsPayment</bpmn:incoming>
+      <bpmn:outgoing>Flow_UserSubmitsPaymentToFrontendEnded</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="EndEvent_FrontendEnded">
+      <bpmn:incoming>Flow_UserSubmitsPaymentToFrontendEnded</bpmn:incoming>
+      <bpmn:incoming>Flow_FXReviewToFrontendEnded</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sendTask id="Task_FrontendSendsFXExchangeRateRequest" name="Request FX quote">
+      <bpmn:incoming>Flow_NonInstantCardToFXRequest</bpmn:incoming>
+      <bpmn:incoming>Flow_FXQuoteExpiredToRequest</bpmn:incoming>
+      <bpmn:outgoing>Flow_FXRequestToReceiveQuote</bpmn:outgoing>
+    </bpmn:sendTask>
+    <bpmn:subProcess id="SubProcess_ReviewFXQuote" name="Review FX quote and submit payment">
+      <bpmn:incoming>Flow_ReceiveFXQuoteToReview</bpmn:incoming>
+      <bpmn:outgoing>Flow_FXReviewToFrontendEnded</bpmn:outgoing>
+      <bpmn:startEvent id="StartEvent_FXReview">
+        <bpmn:outgoing>Flow_FXReviewStartedToDisplay</bpmn:outgoing>
+      </bpmn:startEvent>
+      <bpmn:task id="Task_DisplayFXModal" name="Display FX modal">
+        <bpmn:incoming>Flow_FXReviewStartedToDisplay</bpmn:incoming>
+        <bpmn:outgoing>Flow_DisplayFXModalToConfirm</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:userTask id="Task_UserConfirmsFXQuote" name="User confirms FX quote">
+        <bpmn:incoming>Flow_DisplayFXModalToConfirm</bpmn:incoming>
+        <bpmn:outgoing>Flow_ConfirmFXQuoteToCreatePayment</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:userTask id="Task_UserClicksOnCreateFXPayment" name="User clicks on create payment">
+        <bpmn:incoming>Flow_ConfirmFXQuoteToCreatePayment</bpmn:incoming>
+        <bpmn:outgoing>Flow_CreateFXPaymentToEstimatedTime</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:task id="Task_DisplayFXEstimatedTime" name="Display estimated processing time">
+        <bpmn:incoming>Flow_CreateFXPaymentToEstimatedTime</bpmn:incoming>
+        <bpmn:outgoing>Flow_FXEstimatedTimeToSubmit</bpmn:outgoing>
+      </bpmn:task>
+      <bpmn:userTask id="Task_UserSubmitsFXPayment" name="User submits payment">
+        <bpmn:incoming>Flow_FXEstimatedTimeToSubmit</bpmn:incoming>
+        <bpmn:outgoing>Flow_SubmitFXPaymentToReviewEnded</bpmn:outgoing>
+      </bpmn:userTask>
+      <bpmn:endEvent id="EndEvent_FXReview">
+        <bpmn:incoming>Flow_SubmitFXPaymentToReviewEnded</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_FXReviewStartedToDisplay" sourceRef="StartEvent_FXReview" targetRef="Task_DisplayFXModal" />
+      <bpmn:sequenceFlow id="Flow_DisplayFXModalToConfirm" sourceRef="Task_DisplayFXModal" targetRef="Task_UserConfirmsFXQuote" />
+      <bpmn:sequenceFlow id="Flow_ConfirmFXQuoteToCreatePayment" sourceRef="Task_UserConfirmsFXQuote" targetRef="Task_UserClicksOnCreateFXPayment" />
+      <bpmn:sequenceFlow id="Flow_CreateFXPaymentToEstimatedTime" sourceRef="Task_UserClicksOnCreateFXPayment" targetRef="Task_DisplayFXEstimatedTime" />
+      <bpmn:sequenceFlow id="Flow_FXEstimatedTimeToSubmit" sourceRef="Task_DisplayFXEstimatedTime" targetRef="Task_UserSubmitsFXPayment" />
+      <bpmn:sequenceFlow id="Flow_SubmitFXPaymentToReviewEnded" sourceRef="Task_UserSubmitsFXPayment" targetRef="EndEvent_FXReview" />
+    </bpmn:subProcess>
+    <bpmn:boundaryEvent id="BoundaryEvent_FXQuoteExpired" name="FX quote expires" attachedToRef="SubProcess_ReviewFXQuote">
+      <bpmn:outgoing>Flow_FXQuoteExpiredToRequest</bpmn:outgoing>
+      <bpmn:timerEventDefinition id="TimerEventDefinition_FXQuoteExpiry">
+        <bpmn:timeDuration xsi:type="bpmn:tFormalExpression">PT2M</bpmn:timeDuration>
+      </bpmn:timerEventDefinition>
+    </bpmn:boundaryEvent>
+    <bpmn:sequenceFlow id="Flow_FrontendStartedToUserOpensPayments" sourceRef="StartEvent_FrontendStarted" targetRef="Task_UserOpensPayments" />
+    <bpmn:sequenceFlow id="Flow_UserOpensPaymentsToUserOpensDomesticEUPayments" sourceRef="Task_UserOpensPayments" targetRef="Task_UserOpensDomesticEUPayments" />
+    <bpmn:sequenceFlow id="Flow_UserOpensDomesticEUPaymentsToSendAccountLookupRequestToAccountService" sourceRef="Task_UserOpensDomesticEUPayments" targetRef="Task_SendAccountLookupRequestToAccountService" />
+    <bpmn:sequenceFlow id="Flow_SendAccountLookupRequestToAccountServiceToFrontendRendersPaymentForm" sourceRef="Task_SendAccountLookupRequestToAccountService" targetRef="Task_FrontendRendersPaymentForm" />
+    <bpmn:sequenceFlow id="Flow_FrontendRendersPaymentFormToUserTypesBeneficiaryName" sourceRef="Task_FrontendRendersPaymentForm" targetRef="Task_UserTypesBeneficiaryName" />
+    <bpmn:sequenceFlow id="Flow_UserTypesBeneficiaryNameToUserSelectsDebtorAccount" sourceRef="Task_UserTypesBeneficiaryName" targetRef="Task_UserSelectsDebtorAccount" />
+    <bpmn:sequenceFlow id="Flow_UserSelectsDebtorAccountToUserSelectsBeneficiaryAccount" sourceRef="Task_UserSelectsDebtorAccount" targetRef="Task_UserSelectsBeneficiaryAccount" />
+    <bpmn:sequenceFlow id="Flow_UserSelectsBeneficiaryAccountToIsBeneficiaryAccountStored" sourceRef="Task_UserSelectsBeneficiaryAccount" targetRef="ExclusiveGateway_IsBeneficiaryAccountStored" />
+    <bpmn:sequenceFlow id="Flow_IsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse" name="False" sourceRef="ExclusiveGateway_IsBeneficiaryAccountStored" targetRef="Task_UserTypesBeneficiaryAccountNumber" />
+    <bpmn:sequenceFlow id="Flow_IsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue" name="True" sourceRef="ExclusiveGateway_IsBeneficiaryAccountStored" targetRef="Task_SelectBeneficiaryAccountFromDropdown" />
+    <bpmn:sequenceFlow id="Flow_UserTypesBeneficiaryAccountNumberToFrontendExclusiveGateway" sourceRef="Task_UserTypesBeneficiaryAccountNumber" targetRef="ExclusiveGateway_FrontendExclusiveGateway" />
+    <bpmn:sequenceFlow id="Flow_SelectBeneficiaryAccountFromDropdownToFrontendExclusiveGateway" sourceRef="Task_SelectBeneficiaryAccountFromDropdown" targetRef="ExclusiveGateway_FrontendExclusiveGateway" />
+    <bpmn:sequenceFlow id="Flow_FrontendExclusiveGatewayToAddBeneficiaryAddress" sourceRef="ExclusiveGateway_FrontendExclusiveGateway" targetRef="ExclusiveGateway_AddBeneficiaryAddress" />
+    <bpmn:sequenceFlow id="Flow_AddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue" name="True" sourceRef="ExclusiveGateway_AddBeneficiaryAddress" targetRef="Task_UserTypesBeneficiaryAddress" />
+    <bpmn:sequenceFlow id="Flow_AddBeneficiaryAddressToUserTypesAmountFalse" name="False" sourceRef="ExclusiveGateway_AddBeneficiaryAddress" targetRef="Task_UserTypesAmount" />
+    <bpmn:sequenceFlow id="Flow_UserTypesBeneficiaryAddressToUserSelectsBeneficiaryCountry" sourceRef="Task_UserTypesBeneficiaryAddress" targetRef="Task_UserSelectsBeneficiaryCountry" />
+    <bpmn:sequenceFlow id="Flow_UserSelectsBeneficiaryCountryToUserTypesAmount" sourceRef="Task_UserSelectsBeneficiaryCountry" targetRef="Task_UserTypesAmount" />
+    <bpmn:sequenceFlow id="Flow_UserTypesAmountToUserSelectsCurrency" sourceRef="Task_UserTypesAmount" targetRef="Task_UserSelectsCurrency" />
+    <bpmn:sequenceFlow id="Flow_UserSelectsCurrencyToUserTypesPaymentTitle" sourceRef="Task_UserSelectsCurrency" targetRef="Task_UserTypesPaymentTitle" />
+    <bpmn:sequenceFlow id="Flow_UserTypesPaymentTitleToIsTheAmountAbove10000EUR" sourceRef="Task_UserTypesPaymentTitle" targetRef="ExclusiveGateway_IsTheAmountAbove10000EUR" />
+    <bpmn:sequenceFlow id="Flow_DebtorAccountNotInEURCreditorAccountNotInEURToEUDomesticPaymentByCard" sourceRef="Task_DebtorAccountNotInEURCreditorAccountNotInEUR" targetRef="Task_EUDomesticPaymentByCard" />
+    <bpmn:sequenceFlow id="Flow_DebtorAccountInEURCreditorAccountNotInEURToEUDomesticPaymentByCard" sourceRef="Task_DebtorAccountInEURCreditorAccountNotInEUR" targetRef="Task_EUDomesticPaymentByCard" />
+    <bpmn:sequenceFlow id="Flow_DebtorAccountNotInEURCreditorAccountInEURToEUDomesticPaymentByCard" sourceRef="Task_DebtorAccountNotInEURCreditorAccountInEUR" targetRef="Task_EUDomesticPaymentByCard" />
+    <bpmn:sequenceFlow id="Flow_NonInstantCardToFXRequest" sourceRef="Task_EUDomesticPaymentByCard" targetRef="Task_FrontendSendsFXExchangeRateRequest" />
+    <bpmn:sequenceFlow id="Flow_DebtorAccountInEURCreditorAccountInEURToEUDomesticInstantPaymentByCard" sourceRef="Task_DebtorAccountInEURCreditorAccountInEUR" targetRef="Task_EUDomesticInstantPaymentByCard" />
+    <bpmn:sequenceFlow id="Flow_InstantCardToPaymentCreation" sourceRef="Task_EUDomesticInstantPaymentByCard" targetRef="Task_UserClicksOnCreatePayment" />
+    <bpmn:sequenceFlow id="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun_2" sourceRef="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies" targetRef="Task_DebtorAccountNotInEURCreditorAccountNotInEUR" />
+    <bpmn:sequenceFlow id="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountNo" sourceRef="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies" targetRef="Task_DebtorAccountInEURCreditorAccountNotInEUR" />
+    <bpmn:sequenceFlow id="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun" sourceRef="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies" targetRef="Task_DebtorAccountNotInEURCreditorAccountInEUR" />
+    <bpmn:sequenceFlow id="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountIn" sourceRef="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies" targetRef="Task_DebtorAccountInEURCreditorAccountInEUR" />
+    <bpmn:sequenceFlow id="Flow_FrontendRendersAvailablePaymentTypesToWhatAreTheDebtorAndBeneficiaryAccountCurrencie" sourceRef="Task_FrontendRendersAvailablePaymentTypes" targetRef="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies" />
+    <bpmn:sequenceFlow id="Flow_IsTheTransactionCurrencyEURToFrontendRendersAvailablePaymentTypes" sourceRef="ExclusiveGateway_IsTheTransactionCurrencyEUR" targetRef="Task_FrontendRendersAvailablePaymentTypes" />
+    <bpmn:sequenceFlow id="Flow_IsTheAmountAbove10000EURToEUDomesticPaymentCannotBeCreated" sourceRef="ExclusiveGateway_IsTheAmountAbove10000EUR" targetRef="EndEvent_EUDomesticPaymentCannotBeCreated" />
+    <bpmn:sequenceFlow id="Flow_IsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse" name="False" sourceRef="ExclusiveGateway_IsTheAmountAbove10000EUR" targetRef="ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat" />
+    <bpmn:sequenceFlow id="Flow_IsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes" name="Yes" sourceRef="ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU" targetRef="ExclusiveGateway_IsTheTransactionCurrencyEUR" />
+    <bpmn:sequenceFlow id="Flow_IsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo" name="No" sourceRef="ExclusiveGateway_IsTheTransactionCurrencyEUR" targetRef="EndEvent_EUDomesticPaymentCannotBeCreated_2" />
+    <bpmn:sequenceFlow id="Flow_IsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo" name="No" sourceRef="ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU" targetRef="EndEvent_EUDomesticPaymentCannotBeCreated_3" />
+    <bpmn:sequenceFlow id="Flow_IsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledInTheEUYes" name="Yes" sourceRef="ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat" targetRef="ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU" />
+    <bpmn:sequenceFlow id="Flow_IsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedNo" name="No" sourceRef="ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat" targetRef="EndEvent_EUDomesticPaymentCannotBeCreated_4" />
+    <bpmn:sequenceFlow id="Flow_FXRequestToReceiveQuote" sourceRef="Task_FrontendSendsFXExchangeRateRequest" targetRef="Task_ReceiveFXQuote" />
+    <bpmn:sequenceFlow id="Flow_ReceiveFXQuoteToReview" sourceRef="Task_ReceiveFXQuote" targetRef="SubProcess_ReviewFXQuote" />
+    <bpmn:sequenceFlow id="Flow_UserClicksOnCreatePaymentToFrontendReturnsModalWithEstimatedTransactionTime" sourceRef="Task_UserClicksOnCreatePayment" targetRef="Task_FrontendReturnsModalWithEstimatedTransactionTime" />
+    <bpmn:sequenceFlow id="Flow_FrontendReturnsModalWithEstimatedTransactionTimeToUserSubmitsPayment" sourceRef="Task_FrontendReturnsModalWithEstimatedTransactionTime" targetRef="Task_UserSubmitsPayment" />
+    <bpmn:sequenceFlow id="Flow_UserSubmitsPaymentToFrontendEnded" sourceRef="Task_UserSubmitsPayment" targetRef="EndEvent_FrontendEnded" />
+    <bpmn:sequenceFlow id="Flow_FXReviewToFrontendEnded" sourceRef="SubProcess_ReviewFXQuote" targetRef="EndEvent_FrontendEnded" />
+    <bpmn:sequenceFlow id="Flow_FXQuoteExpiredToRequest" sourceRef="BoundaryEvent_FXQuoteExpired" targetRef="Task_FrontendSendsFXExchangeRateRequest" />
+  </bpmn:process>
+  <bpmn:process id="Process_Backend" isExecutable="false">
+    <bpmn:startEvent id="StartEvent_BackendStarted">
+      <bpmn:outgoing>Flow_BackendStartedToAccountServiceGETAccount</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_BackendStarted" />
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Task_AccountServiceGETAccount" name="Account-Service&#10;GET /account">
+      <bpmn:incoming>Flow_BackendStartedToAccountServiceGETAccount</bpmn:incoming>
+      <bpmn:outgoing>Flow_AccountServiceGETAccountToAccountServiceGETBenAccount</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Task_AccountServiceGETBenAccount" name="Account-Service&#10;GET /ben-account">
+      <bpmn:incoming>Flow_AccountServiceGETAccountToAccountServiceGETBenAccount</bpmn:incoming>
+      <bpmn:outgoing>Flow_AccountServiceGETBenAccountToBackendEnded</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="EndEvent_BackendEnded">
+      <bpmn:incoming>Flow_AccountServiceGETBenAccountToBackendEnded</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:startEvent id="StartEvent_BackendStarted_3">
+      <bpmn:outgoing>Flow_BackendStartedToProvideExchangeRate</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_BackendStarted_3" />
+    </bpmn:startEvent>
+    <bpmn:task id="Task_ProvideExchangeRate" name="Provide exchange rate">
+      <bpmn:incoming>Flow_BackendStartedToProvideExchangeRate</bpmn:incoming>
+      <bpmn:outgoing>Flow_ProvideExchangeRateToBackendEnded</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="EndEvent_BackendEnded_3">
+      <bpmn:incoming>Flow_ProvideExchangeRateToBackendEnded</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Task_EUPaymentAdapterPOSTCreate" name="EU-Payment-Adapter&#10;POST /create">
+      <bpmn:incoming>Flow_BackendStartedToEUPaymentAdapterPOSTCreate</bpmn:incoming>
+      <bpmn:outgoing>Flow_EUPaymentAdapterPOSTCreateToBackendEnded</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:startEvent id="StartEvent_BackendStarted_2">
+      <bpmn:outgoing>Flow_BackendStartedToEUPaymentAdapterPOSTCreate</bpmn:outgoing>
+      <bpmn:messageEventDefinition id="MessageEventDefinition_BackendStarted_2" />
+    </bpmn:startEvent>
+    <bpmn:endEvent id="EndEvent_BackendEnded_2">
+      <bpmn:incoming>Flow_EUPaymentAdapterPOSTCreateToBackendEnded</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_BackendStartedToAccountServiceGETAccount" sourceRef="StartEvent_BackendStarted" targetRef="Task_AccountServiceGETAccount" />
+    <bpmn:sequenceFlow id="Flow_AccountServiceGETAccountToAccountServiceGETBenAccount" sourceRef="Task_AccountServiceGETAccount" targetRef="Task_AccountServiceGETBenAccount" />
+    <bpmn:sequenceFlow id="Flow_AccountServiceGETBenAccountToBackendEnded" sourceRef="Task_AccountServiceGETBenAccount" targetRef="EndEvent_BackendEnded" />
+    <bpmn:sequenceFlow id="Flow_BackendStartedToProvideExchangeRate" sourceRef="StartEvent_BackendStarted_3" targetRef="Task_ProvideExchangeRate" />
+    <bpmn:sequenceFlow id="Flow_ProvideExchangeRateToBackendEnded" sourceRef="Task_ProvideExchangeRate" targetRef="EndEvent_BackendEnded_3" />
+    <bpmn:sequenceFlow id="Flow_BackendStartedToEUPaymentAdapterPOSTCreate" sourceRef="StartEvent_BackendStarted_2" targetRef="Task_EUPaymentAdapterPOSTCreate" />
+    <bpmn:sequenceFlow id="Flow_EUPaymentAdapterPOSTCreateToBackendEnded" sourceRef="Task_EUPaymentAdapterPOSTCreate" targetRef="EndEvent_BackendEnded_2" />
+  </bpmn:process>
+  <bpmn:message id="Message_FXQuote" name="FX quote received" />
+  <bpmndi:BPMNDiagram id="Diagram_FrontendAndBackend">
+    <bpmndi:BPMNPlane id="Plane_CollaborationFrontendAndBackend" bpmnElement="Collaboration_FrontendAndBackend">
+      <bpmndi:BPMNShape id="Shape_PoolFrontend" bpmnElement="Pool_Frontend" isHorizontal="true">
+        <dc:Bounds x="160" y="80" width="5330" height="819" />
+        <bpmndi:BPMNLabel id="Label_ShapePoolFrontend" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEventFrontendStarted" bpmnElement="StartEvent_FrontendStarted">
+        <dc:Bounds x="212" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserOpensPayments" bpmnElement="Task_UserOpensPayments">
+        <dc:Bounds x="300" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserOpensPayments" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserOpensDomesticEUPayments" bpmnElement="Task_UserOpensDomesticEUPayments">
+        <dc:Bounds x="460" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserOpensDomesticEUPayments" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskSendAccountLookupRequestToAccountService" bpmnElement="Task_SendAccountLookupRequestToAccountService">
+        <dc:Bounds x="620" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskSendAccountLookupRequestToAccountService" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserTypesBeneficiaryName" bpmnElement="Task_UserTypesBeneficiaryName">
+        <dc:Bounds x="940" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserTypesBeneficiaryName" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserSelectsDebtorAccount" bpmnElement="Task_UserSelectsDebtorAccount">
+        <dc:Bounds x="1100" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserSelectsDebtorAccount" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserSelectsBeneficiaryAccount" bpmnElement="Task_UserSelectsBeneficiaryAccount">
+        <dc:Bounds x="1260" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserSelectsBeneficiaryAccount" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayIsBeneficiaryAccountStored" bpmnElement="ExclusiveGateway_IsBeneficiaryAccountStored" isMarkerVisible="true">
+        <dc:Bounds x="1425" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel id="Label_ShapeExclusiveGatewayIsBeneficiaryAccountStored">
+          <dc:Bounds x="1485" y="266" width="79" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserTypesBeneficiaryAccountNumber" bpmnElement="Task_UserTypesBeneficiaryAccountNumber">
+        <dc:Bounds x="1540" y="100" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserTypesBeneficiaryAccountNumber" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskSelectBeneficiaryAccountFromDropdown" bpmnElement="Task_SelectBeneficiaryAccountFromDropdown">
+        <dc:Bounds x="1540" y="370" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskSelectBeneficiaryAccountFromDropdown" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayFrontendExclusiveGateway" bpmnElement="ExclusiveGateway_FrontendExclusiveGateway" isMarkerVisible="true">
+        <dc:Bounds x="1705" y="255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayAddBeneficiaryAddress" bpmnElement="ExclusiveGateway_AddBeneficiaryAddress" isMarkerVisible="true">
+        <dc:Bounds x="1825" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel id="Label_ShapeExclusiveGatewayAddBeneficiaryAddress">
+          <dc:Bounds x="1811" y="312" width="78" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserTypesBeneficiaryAddress" bpmnElement="Task_UserTypesBeneficiaryAddress">
+        <dc:Bounds x="1800" y="100" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserTypesBeneficiaryAddress" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserSelectsBeneficiaryCountry" bpmnElement="Task_UserSelectsBeneficiaryCountry">
+        <dc:Bounds x="1950" y="100" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserSelectsBeneficiaryCountry" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserTypesAmount" bpmnElement="Task_UserTypesAmount">
+        <dc:Bounds x="1950" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserTypesAmount" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserSelectsCurrency" bpmnElement="Task_UserSelectsCurrency">
+        <dc:Bounds x="2130" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserSelectsCurrency" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserTypesPaymentTitle" bpmnElement="Task_UserTypesPaymentTitle">
+        <dc:Bounds x="2310" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserTypesPaymentTitle" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskEUDomesticPaymentByCard" bpmnElement="Task_EUDomesticPaymentByCard">
+        <dc:Bounds x="3470" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskEUDomesticPaymentByCard" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskEUDomesticInstantPaymentByCard" bpmnElement="Task_EUDomesticInstantPaymentByCard">
+        <dc:Bounds x="3470" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskEUDomesticInstantPaymentByCard" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskDebtorAccountNotInEURCreditorAccountNotInEUR" bpmnElement="Task_DebtorAccountNotInEURCreditorAccountNotInEUR">
+        <dc:Bounds x="3290" y="460" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskDebtorAccountNotInEURCreditorAccountNotInEUR" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskDebtorAccountInEURCreditorAccountNotInEUR" bpmnElement="Task_DebtorAccountInEURCreditorAccountNotInEUR">
+        <dc:Bounds x="3290" y="350" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskDebtorAccountInEURCreditorAccountNotInEUR" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskDebtorAccountNotInEURCreditorAccountInEUR" bpmnElement="Task_DebtorAccountNotInEURCreditorAccountInEUR">
+        <dc:Bounds x="3290" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskDebtorAccountNotInEURCreditorAccountInEUR" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskDebtorAccountInEURCreditorAccountInEUR" bpmnElement="Task_DebtorAccountInEURCreditorAccountInEUR">
+        <dc:Bounds x="3290" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskDebtorAccountInEURCreditorAccountInEUR" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayWhatAreTheDebtorAndBeneficiaryAccountCurrencies" bpmnElement="ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies" isMarkerVisible="true">
+        <dc:Bounds x="3165" y="255" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskFrontendRendersPaymentForm" bpmnElement="Task_FrontendRendersPaymentForm">
+        <dc:Bounds x="780" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskFrontendRendersPaymentForm" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskFrontendRendersAvailablePaymentTypes" bpmnElement="Task_FrontendRendersAvailablePaymentTypes">
+        <dc:Bounds x="3020" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskFrontendRendersAvailablePaymentTypes" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventEUDomesticPaymentCannotBeCreated" bpmnElement="EndEvent_EUDomesticPaymentCannotBeCreated">
+        <dc:Bounds x="2512" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel id="Label_ShapeEndEventEUDomesticPaymentCannotBeCreated">
+          <dc:Bounds x="2490" y="110" width="79" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayIsTheAmountAbove10000EUR" bpmnElement="ExclusiveGateway_IsTheAmountAbove10000EUR" isMarkerVisible="true">
+        <dc:Bounds x="2505" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel id="Label_ShapeExclusiveGatewayIsTheAmountAbove10000EUR">
+          <dc:Bounds x="2496" y="315" width="67" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayIsTheTransactionCurrencyEUR" bpmnElement="ExclusiveGateway_IsTheTransactionCurrencyEUR" isMarkerVisible="true">
+        <dc:Bounds x="2875" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel id="Label_ShapeExclusiveGatewayIsTheTransactionCurrencyEUR">
+          <dc:Bounds x="2863" y="312" width="75" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventEUDomesticPaymentCannotBeCreated2" bpmnElement="EndEvent_EUDomesticPaymentCannotBeCreated_2">
+        <dc:Bounds x="2882" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel id="Label_ShapeEndEventEUDomesticPaymentCannotBeCreated2">
+          <dc:Bounds x="2859" y="110" width="82" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventEUDomesticPaymentCannotBeCreated3" bpmnElement="EndEvent_EUDomesticPaymentCannotBeCreated_3">
+        <dc:Bounds x="2762" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel id="Label_ShapeEndEventEUDomesticPaymentCannotBeCreated3">
+          <dc:Bounds x="2740" y="110" width="80" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayIsBeneficiaryBankAccountSettledInTheEU" bpmnElement="ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU" isMarkerVisible="true">
+        <dc:Bounds x="2755" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel id="Label_ShapeExclusiveGatewayIsBeneficiaryBankAccountSettledInTheEU">
+          <dc:Bounds x="2738" y="312" width="87" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventEUDomesticPaymentCannotBeCreated4" bpmnElement="EndEvent_EUDomesticPaymentCannotBeCreated_4">
+        <dc:Bounds x="2642" y="162" width="36" height="36" />
+        <bpmndi:BPMNLabel id="Label_ShapeEndEventEUDomesticPaymentCannotBeCreated4">
+          <dc:Bounds x="2621" y="110" width="79" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_ExclusiveGatewayIsTheBeneficiaryAccountNumberInIBANFormat" bpmnElement="ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat" isMarkerVisible="true">
+        <dc:Bounds x="2635" y="255" width="50" height="50" />
+        <bpmndi:BPMNLabel id="Label_ShapeExclusiveGatewayIsTheBeneficiaryAccountNumberInIBANFormat">
+          <dc:Bounds x="2619" y="312" width="82" height="53" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskReceiveFXQuote" bpmnElement="Task_ReceiveFXQuote">
+        <dc:Bounds x="3790" y="503" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserClicksOnCreatePayment" bpmnElement="Task_UserClicksOnCreatePayment">
+        <dc:Bounds x="4050" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserClicksOnCreatePayment" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskFrontendReturnsModalWithEstimatedTransactionTime" bpmnElement="Task_FrontendReturnsModalWithEstimatedTransactionTime">
+        <dc:Bounds x="4370" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskFrontendReturnsModalWithEstimatedTransactionTime" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserSubmitsPayment" bpmnElement="Task_UserSubmitsPayment">
+        <dc:Bounds x="4590" y="120" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskUserSubmitsPayment" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventFrontendEnded" bpmnElement="EndEvent_FrontendEnded">
+        <dc:Bounds x="4832" y="262" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskFrontendSendsFXExchangeRateRequest" bpmnElement="Task_FrontendSendsFXExchangeRateRequest">
+        <dc:Bounds x="3680" y="240" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskFrontendSendsFXExchangeRateRequest" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_SubProcessReviewFXQuote" bpmnElement="SubProcess_ReviewFXQuote" isExpanded="true">
+        <dc:Bounds x="3930" y="463" width="800" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEventFXReview" bpmnElement="StartEvent_FXReview">
+        <dc:Bounds x="3942" y="525" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskDisplayFXModal" bpmnElement="Task_DisplayFXModal">
+        <dc:Bounds x="3990" y="503" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskDisplayFXModal" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserConfirmsFXQuote" bpmnElement="Task_UserConfirmsFXQuote">
+        <dc:Bounds x="4110" y="503" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserClicksOnCreateFXPayment" bpmnElement="Task_UserClicksOnCreateFXPayment">
+        <dc:Bounds x="4230" y="503" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskDisplayFXEstimatedTime" bpmnElement="Task_DisplayFXEstimatedTime">
+        <dc:Bounds x="4350" y="503" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskUserSubmitsFXPayment" bpmnElement="Task_UserSubmitsFXPayment">
+        <dc:Bounds x="4470" y="503" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventFXReview" bpmnElement="EndEvent_FXReview">
+        <dc:Bounds x="4600" y="525" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_FlowFXReviewStartedToDisplay" bpmnElement="Flow_FXReviewStartedToDisplay">
+        <di:waypoint x="3978" y="543" />
+        <di:waypoint x="3990" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowDisplayFXModalToConfirm" bpmnElement="Flow_DisplayFXModalToConfirm">
+        <di:waypoint x="4090" y="543" />
+        <di:waypoint x="4110" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowConfirmFXQuoteToCreatePayment" bpmnElement="Flow_ConfirmFXQuoteToCreatePayment">
+        <di:waypoint x="4210" y="543" />
+        <di:waypoint x="4230" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowCreateFXPaymentToEstimatedTime" bpmnElement="Flow_CreateFXPaymentToEstimatedTime">
+        <di:waypoint x="4330" y="543" />
+        <di:waypoint x="4350" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFXEstimatedTimeToSubmit" bpmnElement="Flow_FXEstimatedTimeToSubmit">
+        <di:waypoint x="4450" y="543" />
+        <di:waypoint x="4470" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowSubmitFXPaymentToReviewEnded" bpmnElement="Flow_SubmitFXPaymentToReviewEnded">
+        <di:waypoint x="4570" y="543" />
+        <di:waypoint x="4600" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_BoundaryEventFXQuoteExpired" bpmnElement="BoundaryEvent_FXQuoteExpired">
+        <dc:Bounds x="4662" y="605" width="36" height="36" />
+        <bpmndi:BPMNLabel id="Label_ShapeBoundaryEventFXQuoteExpired">
+          <dc:Bounds x="4640" y="644" width="80" height="27" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_FlowFrontendStartedToUserOpensPayments" bpmnElement="Flow_FrontendStartedToUserOpensPayments">
+        <di:waypoint x="248" y="280" />
+        <di:waypoint x="300" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserOpensPaymentsToUserOpensDomesticEUPayments" bpmnElement="Flow_UserOpensPaymentsToUserOpensDomesticEUPayments">
+        <di:waypoint x="400" y="280" />
+        <di:waypoint x="460" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserOpensDomesticEUPaymentsToSendAccountLookupRequestToAccountService" bpmnElement="Flow_UserOpensDomesticEUPaymentsToSendAccountLookupRequestToAccountService">
+        <di:waypoint x="560" y="280" />
+        <di:waypoint x="620" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowSendAccountLookupRequestToAccountServiceToFrontendRendersPaymentForm" bpmnElement="Flow_SendAccountLookupRequestToAccountServiceToFrontendRendersPaymentForm">
+        <di:waypoint x="720" y="280" />
+        <di:waypoint x="780" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFrontendRendersPaymentFormToUserTypesBeneficiaryName" bpmnElement="Flow_FrontendRendersPaymentFormToUserTypesBeneficiaryName">
+        <di:waypoint x="880" y="280" />
+        <di:waypoint x="940" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserTypesBeneficiaryNameToUserSelectsDebtorAccount" bpmnElement="Flow_UserTypesBeneficiaryNameToUserSelectsDebtorAccount">
+        <di:waypoint x="1040" y="280" />
+        <di:waypoint x="1100" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserSelectsDebtorAccountToUserSelectsBeneficiaryAccount" bpmnElement="Flow_UserSelectsDebtorAccountToUserSelectsBeneficiaryAccount">
+        <di:waypoint x="1200" y="280" />
+        <di:waypoint x="1260" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserSelectsBeneficiaryAccountToIsBeneficiaryAccountStored" bpmnElement="Flow_UserSelectsBeneficiaryAccountToIsBeneficiaryAccountStored">
+        <di:waypoint x="1360" y="280" />
+        <di:waypoint x="1425" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse" bpmnElement="Flow_IsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse">
+        <di:waypoint x="1450" y="255" />
+        <di:waypoint x="1450" y="140" />
+        <di:waypoint x="1540" y="140" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse">
+          <dc:Bounds x="1452" y="195" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue" bpmnElement="Flow_IsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue">
+        <di:waypoint x="1450" y="305" />
+        <di:waypoint x="1450" y="410" />
+        <di:waypoint x="1540" y="410" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue">
+          <dc:Bounds x="1454" y="355" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserTypesBeneficiaryAccountNumberToFrontendExclusiveGateway" bpmnElement="Flow_UserTypesBeneficiaryAccountNumberToFrontendExclusiveGateway">
+        <di:waypoint x="1640" y="140" />
+        <di:waypoint x="1730" y="140" />
+        <di:waypoint x="1730" y="255" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowSelectBeneficiaryAccountFromDropdownToFrontendExclusiveGateway" bpmnElement="Flow_SelectBeneficiaryAccountFromDropdownToFrontendExclusiveGateway">
+        <di:waypoint x="1640" y="410" />
+        <di:waypoint x="1730" y="410" />
+        <di:waypoint x="1730" y="305" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFrontendExclusiveGatewayToAddBeneficiaryAddress" bpmnElement="Flow_FrontendExclusiveGatewayToAddBeneficiaryAddress">
+        <di:waypoint x="1755" y="280" />
+        <di:waypoint x="1825" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowAddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue" bpmnElement="Flow_AddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue">
+        <di:waypoint x="1850" y="255" />
+        <di:waypoint x="1850" y="180" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowAddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue">
+          <dc:Bounds x="1854" y="215" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowAddBeneficiaryAddressToUserTypesAmountFalse" bpmnElement="Flow_AddBeneficiaryAddressToUserTypesAmountFalse">
+        <di:waypoint x="1875" y="280" />
+        <di:waypoint x="1950" y="280" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowAddBeneficiaryAddressToUserTypesAmountFalse">
+          <dc:Bounds x="1899" y="262" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserTypesBeneficiaryAddressToUserSelectsBeneficiaryCountry" bpmnElement="Flow_UserTypesBeneficiaryAddressToUserSelectsBeneficiaryCountry">
+        <di:waypoint x="1900" y="140" />
+        <di:waypoint x="1950" y="140" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserSelectsBeneficiaryCountryToUserTypesAmount" bpmnElement="Flow_UserSelectsBeneficiaryCountryToUserTypesAmount">
+        <di:waypoint x="2000" y="180" />
+        <di:waypoint x="2000" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserTypesAmountToUserSelectsCurrency" bpmnElement="Flow_UserTypesAmountToUserSelectsCurrency">
+        <di:waypoint x="2050" y="280" />
+        <di:waypoint x="2130" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserSelectsCurrencyToUserTypesPaymentTitle" bpmnElement="Flow_UserSelectsCurrencyToUserTypesPaymentTitle">
+        <di:waypoint x="2230" y="280" />
+        <di:waypoint x="2310" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserTypesPaymentTitleToIsTheAmountAbove10000EUR" bpmnElement="Flow_UserTypesPaymentTitleToIsTheAmountAbove10000EUR">
+        <di:waypoint x="2410" y="280" />
+        <di:waypoint x="2505" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowDebtorAccountNotInEURCreditorAccountNotInEURToEUDomesticPaymentByCard" bpmnElement="Flow_DebtorAccountNotInEURCreditorAccountNotInEURToEUDomesticPaymentByCard">
+        <di:waypoint x="3390" y="500" />
+        <di:waypoint x="3520" y="500" />
+        <di:waypoint x="3520" y="320" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowDebtorAccountInEURCreditorAccountNotInEURToEUDomesticPaymentByCard" bpmnElement="Flow_DebtorAccountInEURCreditorAccountNotInEURToEUDomesticPaymentByCard">
+        <di:waypoint x="3390" y="390" />
+        <di:waypoint x="3430" y="390" />
+        <di:waypoint x="3430" y="310" />
+        <di:waypoint x="3470" y="310" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowDebtorAccountNotInEURCreditorAccountInEURToEUDomesticPaymentByCard" bpmnElement="Flow_DebtorAccountNotInEURCreditorAccountInEURToEUDomesticPaymentByCard">
+        <di:waypoint x="3390" y="280" />
+        <di:waypoint x="3470" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowNonInstantCardToFXRequest" bpmnElement="Flow_NonInstantCardToFXRequest">
+        <di:waypoint x="3570" y="280" />
+        <di:waypoint x="3680" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowDebtorAccountInEURCreditorAccountInEURToEUDomesticInstantPaymentByCard" bpmnElement="Flow_DebtorAccountInEURCreditorAccountInEURToEUDomesticInstantPaymentByCard">
+        <di:waypoint x="3390" y="160" />
+        <di:waypoint x="3470" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowInstantCardToPaymentCreation" bpmnElement="Flow_InstantCardToPaymentCreation">
+        <di:waypoint x="3570" y="160" />
+        <di:waypoint x="4050" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowWhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAc_2" bpmnElement="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun_2">
+        <di:waypoint x="3190" y="305" />
+        <di:waypoint x="3190" y="500" />
+        <di:waypoint x="3290" y="500" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowWhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccou_2" bpmnElement="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountNo">
+        <di:waypoint x="3190" y="305" />
+        <di:waypoint x="3190" y="390" />
+        <di:waypoint x="3290" y="390" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowWhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAc" bpmnElement="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun">
+        <di:waypoint x="3215" y="280" />
+        <di:waypoint x="3290" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowWhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccou" bpmnElement="Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountIn">
+        <di:waypoint x="3190" y="255" />
+        <di:waypoint x="3190" y="160" />
+        <di:waypoint x="3290" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFrontendRendersAvailablePaymentTypesToWhatAreTheDebtorAndBeneficiaryAccountCurre" bpmnElement="Flow_FrontendRendersAvailablePaymentTypesToWhatAreTheDebtorAndBeneficiaryAccountCurrencie">
+        <di:waypoint x="3120" y="280" />
+        <di:waypoint x="3165" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsTheTransactionCurrencyEURToFrontendRendersAvailablePaymentTypes" bpmnElement="Flow_IsTheTransactionCurrencyEURToFrontendRendersAvailablePaymentTypes">
+        <di:waypoint x="2925" y="280" />
+        <di:waypoint x="3020" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsTheAmountAbove10000EURToEUDomesticPaymentCannotBeCreated" bpmnElement="Flow_IsTheAmountAbove10000EURToEUDomesticPaymentCannotBeCreated">
+        <di:waypoint x="2530" y="255" />
+        <di:waypoint x="2530" y="198" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse" bpmnElement="Flow_IsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse">
+        <di:waypoint x="2555" y="280" />
+        <di:waypoint x="2635" y="280" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse">
+          <dc:Bounds x="2582" y="262" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes" bpmnElement="Flow_IsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes">
+        <di:waypoint x="2805" y="280" />
+        <di:waypoint x="2875" y="280" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes">
+          <dc:Bounds x="2831" y="255" width="18" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo" bpmnElement="Flow_IsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo">
+        <di:waypoint x="2900" y="255" />
+        <di:waypoint x="2900" y="198" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo">
+          <dc:Bounds x="2908" y="217" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo" bpmnElement="Flow_IsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo">
+        <di:waypoint x="2780" y="255" />
+        <di:waypoint x="2780" y="198" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo">
+          <dc:Bounds x="2788" y="217" width="15" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledInTheE" bpmnElement="Flow_IsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledInTheEUYes">
+        <di:waypoint x="2685" y="280" />
+        <di:waypoint x="2755" y="280" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledIn">
+          <dc:Bounds x="2709" y="262" width="23" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowIsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedNo" bpmnElement="Flow_IsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedNo">
+        <di:waypoint x="2660" y="255" />
+        <di:waypoint x="2660" y="198" />
+        <bpmndi:BPMNLabel id="Label_EdgeFlowIsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedN">
+          <dc:Bounds x="2662" y="224" width="27" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFXRequestToReceiveQuote" bpmnElement="Flow_FXRequestToReceiveQuote">
+        <di:waypoint x="3730" y="320" />
+        <di:waypoint x="3730" y="543" />
+        <di:waypoint x="3790" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowReceiveFXQuoteToReview" bpmnElement="Flow_ReceiveFXQuoteToReview">
+        <di:waypoint x="3890" y="543" />
+        <di:waypoint x="3930" y="543" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserClicksOnCreatePaymentToFrontendReturnsModalWithEstimatedTransactionTime" bpmnElement="Flow_UserClicksOnCreatePaymentToFrontendReturnsModalWithEstimatedTransactionTime">
+        <di:waypoint x="4150" y="160" />
+        <di:waypoint x="4370" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFrontendReturnsModalWithEstimatedTransactionTimeToUserSubmitsPayment" bpmnElement="Flow_FrontendReturnsModalWithEstimatedTransactionTimeToUserSubmitsPayment">
+        <di:waypoint x="4470" y="160" />
+        <di:waypoint x="4590" y="160" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowUserSubmitsPaymentToFrontendEnded" bpmnElement="Flow_UserSubmitsPaymentToFrontendEnded">
+        <di:waypoint x="4690" y="160" />
+        <di:waypoint x="4741" y="160" />
+        <di:waypoint x="4741" y="280" />
+        <di:waypoint x="4832" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFXReviewToFrontendEnded" bpmnElement="Flow_FXReviewToFrontendEnded">
+        <di:waypoint x="4730" y="543" />
+        <di:waypoint x="4850" y="543" />
+        <di:waypoint x="4850" y="298" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowFXQuoteExpiredToRequest" bpmnElement="Flow_FXQuoteExpiredToRequest">
+        <di:waypoint x="4680" y="605" />
+        <di:waypoint x="4680" y="280" />
+        <di:waypoint x="3780" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Shape_PoolBackend" bpmnElement="Pool_Backend" isHorizontal="true">
+        <dc:Bounds x="160" y="773" width="5330" height="250" />
+        <bpmndi:BPMNLabel id="Label_ShapePoolBackend" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEventBackendStarted" bpmnElement="StartEvent_BackendStarted">
+        <dc:Bounds x="752" y="885" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskAccountServiceGETAccount" bpmnElement="Task_AccountServiceGETAccount">
+        <dc:Bounds x="840" y="863" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskAccountServiceGETAccount" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskAccountServiceGETBenAccount" bpmnElement="Task_AccountServiceGETBenAccount">
+        <dc:Bounds x="1000" y="863" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskAccountServiceGETBenAccount" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventBackendEnded" bpmnElement="EndEvent_BackendEnded">
+        <dc:Bounds x="1162" y="885" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEventBackendStarted3" bpmnElement="StartEvent_BackendStarted_3">
+        <dc:Bounds x="3752" y="865" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskProvideExchangeRate" bpmnElement="Task_ProvideExchangeRate">
+        <dc:Bounds x="3840" y="843" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskProvideExchangeRate" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventBackendEnded3" bpmnElement="EndEvent_BackendEnded_3">
+        <dc:Bounds x="3992" y="865" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_TaskEUPaymentAdapterPOSTCreate" bpmnElement="Task_EUPaymentAdapterPOSTCreate">
+        <dc:Bounds x="4790" y="843" width="100" height="80" />
+        <bpmndi:BPMNLabel id="Label_ShapeTaskEUPaymentAdapterPOSTCreate" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_StartEventBackendStarted2" bpmnElement="StartEvent_BackendStarted_2">
+        <dc:Bounds x="4682" y="865" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shape_EndEventBackendEnded2" bpmnElement="EndEvent_BackendEnded_2">
+        <dc:Bounds x="4942" y="865" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Edge_FlowBackendStartedToAccountServiceGETAccount" bpmnElement="Flow_BackendStartedToAccountServiceGETAccount">
+        <di:waypoint x="788" y="903" />
+        <di:waypoint x="840" y="903" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowAccountServiceGETAccountToAccountServiceGETBenAccount" bpmnElement="Flow_AccountServiceGETAccountToAccountServiceGETBenAccount">
+        <di:waypoint x="940" y="903" />
+        <di:waypoint x="1000" y="903" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowAccountServiceGETBenAccountToBackendEnded" bpmnElement="Flow_AccountServiceGETBenAccountToBackendEnded">
+        <di:waypoint x="1100" y="903" />
+        <di:waypoint x="1162" y="903" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowBackendStartedToProvideExchangeRate" bpmnElement="Flow_BackendStartedToProvideExchangeRate">
+        <di:waypoint x="3788" y="883" />
+        <di:waypoint x="3840" y="883" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowProvideExchangeRateToBackendEnded" bpmnElement="Flow_ProvideExchangeRateToBackendEnded">
+        <di:waypoint x="3940" y="883" />
+        <di:waypoint x="3992" y="883" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowBackendStartedToEUPaymentAdapterPOSTCreate" bpmnElement="Flow_BackendStartedToEUPaymentAdapterPOSTCreate">
+        <di:waypoint x="4718" y="883" />
+        <di:waypoint x="4790" y="883" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_FlowEUPaymentAdapterPOSTCreateToBackendEnded" bpmnElement="Flow_EUPaymentAdapterPOSTCreateToBackendEnded">
+        <di:waypoint x="4890" y="883" />
+        <di:waypoint x="4942" y="883" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlowSendAccountLookupRequestToAccountServiceBackendStarted" bpmnElement="MessageFlow_SendAccountLookupRequestToAccountServiceBackendStarted">
+        <di:waypoint x="670" y="320" />
+        <di:waypoint x="670" y="563" />
+        <di:waypoint x="770" y="563" />
+        <di:waypoint x="770" y="885" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow200OK2" bpmnElement="MessageFlow_200OK">
+        <di:waypoint x="890" y="863" />
+        <di:waypoint x="890" y="552" />
+        <di:waypoint x="790" y="552" />
+        <di:waypoint x="790" y="320" />
+        <bpmndi:BPMNLabel id="Label_EdgeMessageFlow200OK2">
+          <dc:Bounds x="886" y="704" width="38" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow200OK3" bpmnElement="MessageFlow_200OK_2">
+        <di:waypoint x="1050" y="863" />
+        <di:waypoint x="1050" y="485" />
+        <di:waypoint x="850" y="485" />
+        <di:waypoint x="850" y="320" />
+        <bpmndi:BPMNLabel id="Label_EdgeMessageFlow200OK3">
+          <dc:Bounds x="931" y="467" width="38" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow200OK" bpmnElement="MessageFlow_200OK_3">
+        <di:waypoint x="3870" y="843" />
+        <di:waypoint x="3870" y="583" />
+        <bpmndi:BPMNLabel id="Label_EdgeMessageFlow200OK">
+          <dc:Bounds x="3866" y="729" width="38" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlow201Created" bpmnElement="MessageFlow_201Created">
+        <di:waypoint x="4790" y="883" />
+        <di:waypoint x="4770" y="883" />
+        <di:waypoint x="4770" y="333" />
+        <di:waypoint x="4680" y="333" />
+        <di:waypoint x="4680" y="200" />
+        <bpmndi:BPMNLabel id="Label_EdgeMessageFlow201Created">
+          <dc:Bounds x="4779" y="618" width="61" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlowUserSubmitsPaymentBackendStarted" bpmnElement="MessageFlow_UserSubmitsPaymentBackendStarted">
+        <di:waypoint x="4650" y="200" />
+        <di:waypoint x="4650" y="883" />
+        <di:waypoint x="4682" y="883" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlowFrontendSendsFXExchangeRateRequestBackendStarted" bpmnElement="MessageFlow_FrontendSendsFXExchangeRateRequestBackendStarted">
+        <di:waypoint x="3770" y="320" />
+        <di:waypoint x="3770" y="865" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlowFXPaymentCreated" bpmnElement="MessageFlow_FXPaymentCreated">
+        <di:waypoint x="4810" y="843" />
+        <di:waypoint x="4810" y="708" />
+        <di:waypoint x="4550" y="708" />
+        <di:waypoint x="4550" y="583" />
+        <bpmndi:BPMNLabel id="Label_EdgeMessageFlowFXPaymentCreated">
+          <dc:Bounds x="4501" y="640" width="61" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Edge_MessageFlowFXUserSubmitsPaymentBackendStarted" bpmnElement="MessageFlow_FXUserSubmitsPaymentBackendStarted">
+        <di:waypoint x="4490" y="583" />
+        <di:waypoint x="4490" y="883" />
+        <di:waypoint x="4682" y="883" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

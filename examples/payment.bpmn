@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="D1" name="EU Domestic Payment" targetNamespace="urn:bpqa:demo">
+  <bpmn:message id="M1" name="Payment request"/>
+  <bpmn:collaboration id="C1" name="Payment submission">
+    <bpmn:participant id="Pool_01" name="Frontend" processRef="P1"/>
+    <bpmn:participant id="Pool_02" name="Backend" processRef="P2"/>
+  </bpmn:collaboration>
+  <bpmn:process id="P1" isExecutable="false">
+    <bpmn:startEvent id="S1" name="Payment form opened"><bpmn:outgoing>F1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:task id="Activity_1" name="Enter payment details"><bpmn:incoming>F1</bpmn:incoming><bpmn:outgoing>F2</bpmn:outgoing></bpmn:task>
+    <bpmn:task id="Activity_2" name="Call payment service"><bpmn:incoming>F2</bpmn:incoming><bpmn:outgoing>F3</bpmn:outgoing><bpmn:outgoing>F7</bpmn:outgoing></bpmn:task>
+    <bpmn:endEvent id="E1" name="Request submitted"><bpmn:incoming>F3</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F1" sourceRef="S1" targetRef="Activity_1"/>
+    <bpmn:sequenceFlow id="F2" sourceRef="Activity_1" targetRef="Activity_2"/>
+    <bpmn:sequenceFlow id="F3" sourceRef="Activity_2" targetRef="E1"/>
+    <bpmn:sequenceFlow id="F7" name="Payment request" sourceRef="Activity_2" targetRef="S2"/>
+  </bpmn:process>
+  <bpmn:process id="P2" isExecutable="false">
+    <bpmn:startEvent id="S2" name="Payment request received"><bpmn:incoming>F7</bpmn:incoming><bpmn:outgoing>F4</bpmn:outgoing><bpmn:messageEventDefinition id="MD2" messageRef="M1"/></bpmn:startEvent>
+    <bpmn:task id="Activity_3" name="Run validation script"><bpmn:incoming>F4</bpmn:incoming><bpmn:outgoing>F5</bpmn:outgoing></bpmn:task>
+    <bpmn:endEvent id="E2" name="Validation completed"><bpmn:incoming>F5</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="F4" sourceRef="S2" targetRef="Activity_3"/>
+    <bpmn:sequenceFlow id="F5" sourceRef="Activity_3" targetRef="E2"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="D2">
+    <bpmndi:BPMNPlane id="Plane_1" bpmnElement="C1">
+      <bpmndi:BPMNShape id="s_Pool_01" bpmnElement="Pool_01" isHorizontal="true"><dc:Bounds x="70" y="60" width="1300" height="220"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_Pool_02" bpmnElement="Pool_02" isHorizontal="true"><dc:Bounds x="70" y="325" width="1300" height="220"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_S1" bpmnElement="S1"><dc:Bounds x="151" y="152" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_Activity_1" bpmnElement="Activity_1"><dc:Bounds x="360" y="130" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_Activity_2" bpmnElement="Activity_2"><dc:Bounds x="690" y="130" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_E1" bpmnElement="E1"><dc:Bounds x="1010" y="152" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_S2" bpmnElement="S2"><dc:Bounds x="737" y="417" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_Activity_3" bpmnElement="Activity_3"><dc:Bounds x="960" y="395" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="s_E2" bpmnElement="E2"><dc:Bounds x="1275" y="417" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="edge1" bpmnElement="F1"><di:waypoint x="187" y="170"/><di:waypoint x="360" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge2" bpmnElement="F2"><di:waypoint x="490" y="170"/><di:waypoint x="690" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge3" bpmnElement="F3"><di:waypoint x="820" y="170"/><di:waypoint x="1010" y="170"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge4" bpmnElement="F4"><di:waypoint x="773" y="435"/><di:waypoint x="960" y="435"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge5" bpmnElement="F5"><di:waypoint x="1090" y="435"/><di:waypoint x="1275" y="435"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="edge7" bpmnElement="F7"><di:waypoint x="755" y="210"/><di:waypoint x="755" y="417"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

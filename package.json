@@ -1,0 +1,25 @@
+{
+  "name": "bpqa-parser",
+  "version": "0.2.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "extract": "node src/cli.ts extract",
+    "apply": "node src/cli.ts apply",
+    "parse": "node src/cli.ts parse",
+    "demo": "node src/cli.ts demo",
+    "check": "tsc --noEmit",
+    "test": "npm run check && node --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@xmldom/xmldom": "0.9.12",
+    "bpmn-moddle": "10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,974 @@
+{
+  "sourceSha256": "f30aeb5643c212253f71a6e172a9612d537941323f79428f6b7f784c3b249f3d",
+  "elements": [
+    {
+      "id": "Definitions_123z2lt",
+      "type": "definitions",
+      "name": ""
+    },
+    {
+      "id": "Collaboration_1ao8a9d",
+      "type": "collaboration",
+      "name": ""
+    },
+    {
+      "id": "Pool_Frontend",
+      "type": "participant",
+      "name": "Frontend",
+      "processRef": "Process_0f3m2wu"
+    },
+    {
+      "id": "Pool_Backend",
+      "type": "participant",
+      "name": "Backend",
+      "processRef": "Process_Backend"
+    },
+    {
+      "id": "MessageFlow_SendAccountLookupRequestToAccountServiceBackendStarted",
+      "type": "messageFlow",
+      "name": "",
+      "sourceRef": "Task_SendAccountLookupRequestToAccountService",
+      "targetRef": "StartEvent_BackendStarted"
+    },
+    {
+      "id": "MessageFlow_200OK_2",
+      "type": "messageFlow",
+      "name": "200 OK",
+      "sourceRef": "Task_AccountServiceGETAccount",
+      "targetRef": "Task_FrontendRendersPaymentForm"
+    },
+    {
+      "id": "MessageFlow_200OK_3",
+      "type": "messageFlow",
+      "name": "200 OK",
+      "sourceRef": "Task_AccountServiceGETBenAccount",
+      "targetRef": "Task_FrontendRendersPaymentForm"
+    },
+    {
+      "id": "MessageFlow_200OK",
+      "type": "messageFlow",
+      "name": "200 OK",
+      "sourceRef": "Task_ProvideExchangeRate",
+      "targetRef": "Task_ReceiveFXQuote"
+    },
+    {
+      "id": "MessageFlow_201Created",
+      "type": "messageFlow",
+      "name": "201 Created",
+      "sourceRef": "Task_EUPaymentAdapterPOSTCreate",
+      "targetRef": "Task_UserSubmitsPayment"
+    },
+    {
+      "id": "MessageFlow_UserSubmitsPaymentBackendStarted",
+      "type": "messageFlow",
+      "name": "",
+      "sourceRef": "Task_UserSubmitsPayment",
+      "targetRef": "StartEvent_BackendStarted_2"
+    },
+    {
+      "id": "MessageFlow_FrontendSendsFXExchangeRateRequestBackendStarted",
+      "type": "messageFlow",
+      "name": "",
+      "sourceRef": "Task_FrontendSendsFXExchangeRateRequest",
+      "targetRef": "StartEvent_BackendStarted_3"
+    },
+    {
+      "id": "MessageFlow_FXPaymentCreated",
+      "type": "messageFlow",
+      "name": "201 Created",
+      "sourceRef": "Task_EUPaymentAdapterPOSTCreate",
+      "targetRef": "Task_UserSubmitsFXPayment"
+    },
+    {
+      "id": "MessageFlow_FXUserSubmitsPaymentBackendStarted",
+      "type": "messageFlow",
+      "name": "",
+      "sourceRef": "Task_UserSubmitsFXPayment",
+      "targetRef": "StartEvent_BackendStarted_2"
+    },
+    {
+      "id": "Process_0f3m2wu",
+      "type": "process",
+      "name": ""
+    },
+    {
+      "id": "StartEvent_1",
+      "type": "startEvent",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "StartEvent_FrontendStarted",
+      "type": "startEvent",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_UserOpensPayments",
+      "type": "userTask",
+      "name": "User opens payments",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserOpensDomesticEUPayments",
+      "type": "userTask",
+      "name": "User opens Domestic EU Payments",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_SendAccountLookupRequestToAccountService",
+      "type": "sendTask",
+      "name": "Send account lookup request to Account-Service",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserTypesBeneficiaryName",
+      "type": "userTask",
+      "name": "User types Beneficiary Name",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserSelectsDebtorAccount",
+      "type": "userTask",
+      "name": "User selects debtor account",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserSelectsBeneficiaryAccount",
+      "type": "userTask",
+      "name": "User selects beneficiary account",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "ExclusiveGateway_IsBeneficiaryAccountStored",
+      "type": "exclusiveGateway",
+      "name": "is beneficiary account stored?",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_UserTypesBeneficiaryAccountNumber",
+      "type": "userTask",
+      "name": "User types beneficiary account number",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_SelectBeneficiaryAccountFromDropdown",
+      "type": "userTask",
+      "name": "Select beneficiary account from dropdown",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "ExclusiveGateway_FrontendExclusiveGateway",
+      "type": "exclusiveGateway",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "ExclusiveGateway_AddBeneficiaryAddress",
+      "type": "exclusiveGateway",
+      "name": "Add Beneficiary Address?",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_UserTypesBeneficiaryAddress",
+      "type": "userTask",
+      "name": "User types beneficiary address",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserSelectsBeneficiaryCountry",
+      "type": "userTask",
+      "name": "User selects beneficiary country",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserTypesAmount",
+      "type": "userTask",
+      "name": "User types amount",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserSelectsCurrency",
+      "type": "userTask",
+      "name": "User selects currency",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserTypesPaymentTitle",
+      "type": "userTask",
+      "name": "User types payment title",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_EUDomesticPaymentByCard",
+      "type": "task",
+      "name": "Display EU domestic non-instant payment card with fee information",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_EUDomesticInstantPaymentByCard",
+      "type": "task",
+      "name": "Display EU domestic instant payment card with fee information",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_DebtorAccountNotInEURCreditorAccountNotInEUR",
+      "type": "task",
+      "name": "Debtor account not in EUR; creditor account not in EUR",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_DebtorAccountInEURCreditorAccountNotInEUR",
+      "type": "task",
+      "name": "Debtor account in EUR; creditor account not in EUR",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_DebtorAccountNotInEURCreditorAccountInEUR",
+      "type": "task",
+      "name": "Debtor account not in EUR; creditor account in EUR",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_DebtorAccountInEURCreditorAccountInEUR",
+      "type": "task",
+      "name": "Debtor account in EUR; creditor account in EUR",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies",
+      "type": "exclusiveGateway",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_FrontendRendersPaymentForm",
+      "type": "receiveTask",
+      "name": "Frontend Renders Payment Form",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_FrontendRendersAvailablePaymentTypes",
+      "type": "task",
+      "name": "Frontend renders available payment types",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "EndEvent_EUDomesticPaymentCannotBeCreated",
+      "type": "endEvent",
+      "name": "EU domestic payment cannot be created",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "ExclusiveGateway_IsTheAmountAbove10000EUR",
+      "type": "exclusiveGateway",
+      "name": "is the amount above 10 000 EUR?",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "ExclusiveGateway_IsTheTransactionCurrencyEUR",
+      "type": "exclusiveGateway",
+      "name": "Is the transaction currency EUR?",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "EndEvent_EUDomesticPaymentCannotBeCreated_2",
+      "type": "endEvent",
+      "name": "EU domestic payment cannot be created",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "EndEvent_EUDomesticPaymentCannotBeCreated_3",
+      "type": "endEvent",
+      "name": "EU domestic payment cannot be created",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU",
+      "type": "exclusiveGateway",
+      "name": "is beneficiary bank account settled in the EU?",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "EndEvent_EUDomesticPaymentCannotBeCreated_4",
+      "type": "endEvent",
+      "name": "EU domestic payment cannot be created",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat",
+      "type": "exclusiveGateway",
+      "name": "Is the beneficiary account number in IBAN format?",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_ReceiveFXQuote",
+      "type": "receiveTask",
+      "name": "Receive FX quote",
+      "process": "Process_0f3m2wu",
+      "messageRef": "Message_FXQuote",
+      "task": true
+    },
+    {
+      "id": "Task_UserClicksOnCreatePayment",
+      "type": "userTask",
+      "name": "User clicks on create payment",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_FrontendReturnsModalWithEstimatedTransactionTime",
+      "type": "task",
+      "name": "Frontend returns modal with estimated transaction time",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserSubmitsPayment",
+      "type": "userTask",
+      "name": "User submits payment",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "EndEvent_FrontendEnded",
+      "type": "endEvent",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_FrontendSendsFXExchangeRateRequest",
+      "type": "task",
+      "name": "Frontend sends FX exchange rate request",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "SubProcess_ReviewFXQuote",
+      "type": "subProcess",
+      "name": "Review FX quote and submit payment",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "StartEvent_FXReview",
+      "type": "startEvent",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Task_DisplayFXModal",
+      "type": "task",
+      "name": "Display FX modal",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserConfirmsFXQuote",
+      "type": "userTask",
+      "name": "User confirms FX quote",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserClicksOnCreateFXPayment",
+      "type": "userTask",
+      "name": "User clicks on create payment",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_DisplayFXEstimatedTime",
+      "type": "task",
+      "name": "Frontend returns modal with estimated transaction time",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "Task_UserSubmitsFXPayment",
+      "type": "userTask",
+      "name": "User submits payment",
+      "process": "Process_0f3m2wu",
+      "task": true
+    },
+    {
+      "id": "EndEvent_FXReview",
+      "type": "endEvent",
+      "name": "",
+      "process": "Process_0f3m2wu"
+    },
+    {
+      "id": "Flow_FXReviewStartedToDisplay",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "StartEvent_FXReview",
+      "targetRef": "Task_DisplayFXModal"
+    },
+    {
+      "id": "Flow_DisplayFXModalToConfirm",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_DisplayFXModal",
+      "targetRef": "Task_UserConfirmsFXQuote"
+    },
+    {
+      "id": "Flow_ConfirmFXQuoteToCreatePayment",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserConfirmsFXQuote",
+      "targetRef": "Task_UserClicksOnCreateFXPayment"
+    },
+    {
+      "id": "Flow_CreateFXPaymentToEstimatedTime",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserClicksOnCreateFXPayment",
+      "targetRef": "Task_DisplayFXEstimatedTime"
+    },
+    {
+      "id": "Flow_FXEstimatedTimeToSubmit",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_DisplayFXEstimatedTime",
+      "targetRef": "Task_UserSubmitsFXPayment"
+    },
+    {
+      "id": "Flow_SubmitFXPaymentToReviewEnded",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserSubmitsFXPayment",
+      "targetRef": "EndEvent_FXReview"
+    },
+    {
+      "id": "BoundaryEvent_FXQuoteExpired",
+      "type": "boundaryEvent",
+      "name": "FX quote expires",
+      "process": "Process_0f3m2wu",
+      "attachedToRef": "SubProcess_ReviewFXQuote"
+    },
+    {
+      "id": "Flow_FrontendStartedToUserOpensPayments",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "StartEvent_FrontendStarted",
+      "targetRef": "Task_UserOpensPayments"
+    },
+    {
+      "id": "Flow_UserOpensPaymentsToUserOpensDomesticEUPayments",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserOpensPayments",
+      "targetRef": "Task_UserOpensDomesticEUPayments"
+    },
+    {
+      "id": "Flow_UserOpensDomesticEUPaymentsToSendAccountLookupRequestToAccountService",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserOpensDomesticEUPayments",
+      "targetRef": "Task_SendAccountLookupRequestToAccountService"
+    },
+    {
+      "id": "Flow_SendAccountLookupRequestToAccountServiceToFrontendRendersPaymentForm",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_SendAccountLookupRequestToAccountService",
+      "targetRef": "Task_FrontendRendersPaymentForm"
+    },
+    {
+      "id": "Flow_FrontendRendersPaymentFormToUserTypesBeneficiaryName",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_FrontendRendersPaymentForm",
+      "targetRef": "Task_UserTypesBeneficiaryName"
+    },
+    {
+      "id": "Flow_UserTypesBeneficiaryNameToUserSelectsDebtorAccount",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserTypesBeneficiaryName",
+      "targetRef": "Task_UserSelectsDebtorAccount"
+    },
+    {
+      "id": "Flow_UserSelectsDebtorAccountToUserSelectsBeneficiaryAccount",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserSelectsDebtorAccount",
+      "targetRef": "Task_UserSelectsBeneficiaryAccount"
+    },
+    {
+      "id": "Flow_UserSelectsBeneficiaryAccountToIsBeneficiaryAccountStored",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserSelectsBeneficiaryAccount",
+      "targetRef": "ExclusiveGateway_IsBeneficiaryAccountStored"
+    },
+    {
+      "id": "Flow_IsBeneficiaryAccountStoredToUserTypesBeneficiaryAccountNumberFalse",
+      "type": "sequenceFlow",
+      "name": "False",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsBeneficiaryAccountStored",
+      "targetRef": "Task_UserTypesBeneficiaryAccountNumber"
+    },
+    {
+      "id": "Flow_IsBeneficiaryAccountStoredToSelectBeneficiaryAccountFromDropdownTrue",
+      "type": "sequenceFlow",
+      "name": "True",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsBeneficiaryAccountStored",
+      "targetRef": "Task_SelectBeneficiaryAccountFromDropdown"
+    },
+    {
+      "id": "Flow_UserTypesBeneficiaryAccountNumberToFrontendExclusiveGateway",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserTypesBeneficiaryAccountNumber",
+      "targetRef": "ExclusiveGateway_FrontendExclusiveGateway"
+    },
+    {
+      "id": "Flow_SelectBeneficiaryAccountFromDropdownToFrontendExclusiveGateway",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_SelectBeneficiaryAccountFromDropdown",
+      "targetRef": "ExclusiveGateway_FrontendExclusiveGateway"
+    },
+    {
+      "id": "Flow_FrontendExclusiveGatewayToAddBeneficiaryAddress",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_FrontendExclusiveGateway",
+      "targetRef": "ExclusiveGateway_AddBeneficiaryAddress"
+    },
+    {
+      "id": "Flow_AddBeneficiaryAddressToUserTypesBeneficiaryAddressTrue",
+      "type": "sequenceFlow",
+      "name": "True",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_AddBeneficiaryAddress",
+      "targetRef": "Task_UserTypesBeneficiaryAddress"
+    },
+    {
+      "id": "Flow_AddBeneficiaryAddressToUserTypesAmountFalse",
+      "type": "sequenceFlow",
+      "name": "False",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_AddBeneficiaryAddress",
+      "targetRef": "Task_UserTypesAmount"
+    },
+    {
+      "id": "Flow_UserTypesBeneficiaryAddressToUserSelectsBeneficiaryCountry",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserTypesBeneficiaryAddress",
+      "targetRef": "Task_UserSelectsBeneficiaryCountry"
+    },
+    {
+      "id": "Flow_UserSelectsBeneficiaryCountryToUserTypesAmount",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserSelectsBeneficiaryCountry",
+      "targetRef": "Task_UserTypesAmount"
+    },
+    {
+      "id": "Flow_UserTypesAmountToUserSelectsCurrency",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserTypesAmount",
+      "targetRef": "Task_UserSelectsCurrency"
+    },
+    {
+      "id": "Flow_UserSelectsCurrencyToUserTypesPaymentTitle",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserSelectsCurrency",
+      "targetRef": "Task_UserTypesPaymentTitle"
+    },
+    {
+      "id": "Flow_UserTypesPaymentTitleToIsTheAmountAbove10000EUR",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserTypesPaymentTitle",
+      "targetRef": "ExclusiveGateway_IsTheAmountAbove10000EUR"
+    },
+    {
+      "id": "Flow_DebtorAccountNotInEURCreditorAccountNotInEURToEUDomesticPaymentByCard",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_DebtorAccountNotInEURCreditorAccountNotInEUR",
+      "targetRef": "Task_EUDomesticPaymentByCard"
+    },
+    {
+      "id": "Flow_DebtorAccountInEURCreditorAccountNotInEURToEUDomesticPaymentByCard",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_DebtorAccountInEURCreditorAccountNotInEUR",
+      "targetRef": "Task_EUDomesticPaymentByCard"
+    },
+    {
+      "id": "Flow_DebtorAccountNotInEURCreditorAccountInEURToEUDomesticPaymentByCard",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_DebtorAccountNotInEURCreditorAccountInEUR",
+      "targetRef": "Task_EUDomesticPaymentByCard"
+    },
+    {
+      "id": "Flow_NonInstantCardToFXRequest",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_EUDomesticPaymentByCard",
+      "targetRef": "Task_FrontendSendsFXExchangeRateRequest"
+    },
+    {
+      "id": "Flow_DebtorAccountInEURCreditorAccountInEURToEUDomesticInstantPaymentByCard",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_DebtorAccountInEURCreditorAccountInEUR",
+      "targetRef": "Task_EUDomesticInstantPaymentByCard"
+    },
+    {
+      "id": "Flow_InstantCardToPaymentCreation",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_EUDomesticInstantPaymentByCard",
+      "targetRef": "Task_UserClicksOnCreatePayment"
+    },
+    {
+      "id": "Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun_2",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies",
+      "targetRef": "Task_DebtorAccountNotInEURCreditorAccountNotInEUR"
+    },
+    {
+      "id": "Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountNo",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies",
+      "targetRef": "Task_DebtorAccountInEURCreditorAccountNotInEUR"
+    },
+    {
+      "id": "Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountNotInEURCreditorAccoun",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies",
+      "targetRef": "Task_DebtorAccountNotInEURCreditorAccountInEUR"
+    },
+    {
+      "id": "Flow_WhatAreTheDebtorAndBeneficiaryAccountCurrenciesToDebtorAccountInEURCreditorAccountIn",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies",
+      "targetRef": "Task_DebtorAccountInEURCreditorAccountInEUR"
+    },
+    {
+      "id": "Flow_FrontendRendersAvailablePaymentTypesToWhatAreTheDebtorAndBeneficiaryAccountCurrencie",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_FrontendRendersAvailablePaymentTypes",
+      "targetRef": "ExclusiveGateway_WhatAreTheDebtorAndBeneficiaryAccountCurrencies"
+    },
+    {
+      "id": "Flow_IsTheTransactionCurrencyEURToFrontendRendersAvailablePaymentTypes",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsTheTransactionCurrencyEUR",
+      "targetRef": "Task_FrontendRendersAvailablePaymentTypes"
+    },
+    {
+      "id": "Flow_IsTheAmountAbove10000EURToEUDomesticPaymentCannotBeCreated",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsTheAmountAbove10000EUR",
+      "targetRef": "EndEvent_EUDomesticPaymentCannotBeCreated"
+    },
+    {
+      "id": "Flow_IsTheAmountAbove10000EURToIsTheBeneficiaryAccountNumberInIBANFormatFalse",
+      "type": "sequenceFlow",
+      "name": "False",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsTheAmountAbove10000EUR",
+      "targetRef": "ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat"
+    },
+    {
+      "id": "Flow_IsBeneficiaryBankAccountSettledInTheEUToIsTheTransactionCurrencyEURYes",
+      "type": "sequenceFlow",
+      "name": "Yes",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU",
+      "targetRef": "ExclusiveGateway_IsTheTransactionCurrencyEUR"
+    },
+    {
+      "id": "Flow_IsTheTransactionCurrencyEURToEUDomesticPaymentCannotBeCreatedNo",
+      "type": "sequenceFlow",
+      "name": "No",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsTheTransactionCurrencyEUR",
+      "targetRef": "EndEvent_EUDomesticPaymentCannotBeCreated_2"
+    },
+    {
+      "id": "Flow_IsBeneficiaryBankAccountSettledInTheEUToEUDomesticPaymentCannotBeCreatedNo",
+      "type": "sequenceFlow",
+      "name": "No",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU",
+      "targetRef": "EndEvent_EUDomesticPaymentCannotBeCreated_3"
+    },
+    {
+      "id": "Flow_IsTheBeneficiaryAccountNumberInIBANFormatToIsBeneficiaryBankAccountSettledInTheEUYes",
+      "type": "sequenceFlow",
+      "name": "Yes",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat",
+      "targetRef": "ExclusiveGateway_IsBeneficiaryBankAccountSettledInTheEU"
+    },
+    {
+      "id": "Flow_IsTheBeneficiaryAccountNumberInIBANFormatToEUDomesticPaymentCannotBeCreatedNo",
+      "type": "sequenceFlow",
+      "name": "No",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "ExclusiveGateway_IsTheBeneficiaryAccountNumberInIBANFormat",
+      "targetRef": "EndEvent_EUDomesticPaymentCannotBeCreated_4"
+    },
+    {
+      "id": "Flow_FXRequestToReceiveQuote",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_FrontendSendsFXExchangeRateRequest",
+      "targetRef": "Task_ReceiveFXQuote"
+    },
+    {
+      "id": "Flow_ReceiveFXQuoteToReview",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_ReceiveFXQuote",
+      "targetRef": "SubProcess_ReviewFXQuote"
+    },
+    {
+      "id": "Flow_UserClicksOnCreatePaymentToFrontendReturnsModalWithEstimatedTransactionTime",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserClicksOnCreatePayment",
+      "targetRef": "Task_FrontendReturnsModalWithEstimatedTransactionTime"
+    },
+    {
+      "id": "Flow_FrontendReturnsModalWithEstimatedTransactionTimeToUserSubmitsPayment",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_FrontendReturnsModalWithEstimatedTransactionTime",
+      "targetRef": "Task_UserSubmitsPayment"
+    },
+    {
+      "id": "Flow_UserSubmitsPaymentToFrontendEnded",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "Task_UserSubmitsPayment",
+      "targetRef": "EndEvent_FrontendEnded"
+    },
+    {
+      "id": "Flow_FXReviewToFrontendEnded",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "SubProcess_ReviewFXQuote",
+      "targetRef": "EndEvent_FrontendEnded"
+    },
+    {
+      "id": "Flow_FXQuoteExpiredToRequest",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_0f3m2wu",
+      "sourceRef": "BoundaryEvent_FXQuoteExpired",
+      "targetRef": "Task_FrontendSendsFXExchangeRateRequest"
+    },
+    {
+      "id": "Process_Backend",
+      "type": "process",
+      "name": ""
+    },
+    {
+      "id": "StartEvent_BackendStarted",
+      "type": "startEvent",
+      "name": "",
+      "process": "Process_Backend"
+    },
+    {
+      "id": "Task_AccountServiceGETAccount",
+      "type": "serviceTask",
+      "name": "Account-Service\nGET /account",
+      "process": "Process_Backend",
+      "task": true
+    },
+    {
+      "id": "Task_AccountServiceGETBenAccount",
+      "type": "serviceTask",
+      "name": "Account-Service\nGET /ben-account",
+      "process": "Process_Backend",
+      "task": true
+    },
+    {
+      "id": "EndEvent_BackendEnded",
+      "type": "endEvent",
+      "name": "",
+      "process": "Process_Backend"
+    },
+    {
+      "id": "StartEvent_BackendStarted_3",
+      "type": "startEvent",
+      "name": "",
+      "process": "Process_Backend"
+    },
+    {
+      "id": "Task_ProvideExchangeRate",
+      "type": "task",
+      "name": "Provide exchange rate",
+      "process": "Process_Backend",
+      "task": true
+    },
+    {
+      "id": "EndEvent_BackendEnded_3",
+      "type": "endEvent",
+      "name": "",
+      "process": "Process_Backend"
+    },
+    {
+      "id": "Task_EUPaymentAdapterPOSTCreate",
+      "type": "serviceTask",
+      "name": "EU-Payment-Adapter\nPOST /create",
+      "process": "Process_Backend",
+      "task": true
+    },
+    {
+      "id": "StartEvent_BackendStarted_2",
+      "type": "startEvent",
+      "name": "",
+      "process": "Process_Backend"
+    },
+    {
+      "id": "EndEvent_BackendEnded_2",
+      "type": "endEvent",
+      "name": "",
+      "process": "Process_Backend"
+    },
+    {
+      "id": "Flow_BackendStartedToAccountServiceGETAccount",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "StartEvent_BackendStarted",
+      "targetRef": "Task_AccountServiceGETAccount"
+    },
+    {
+      "id": "Flow_AccountServiceGETAccountToAccountServiceGETBenAccount",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "Task_AccountServiceGETAccount",
+      "targetRef": "Task_AccountServiceGETBenAccount"
+    },
+    {
+      "id": "Flow_AccountServiceGETBenAccountToBackendEnded",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "Task_AccountServiceGETBenAccount",
+      "targetRef": "EndEvent_BackendEnded"
+    },
+    {
+      "id": "Flow_BackendStartedToProvideExchangeRate",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "StartEvent_BackendStarted_3",
+      "targetRef": "Task_ProvideExchangeRate"
+    },
+    {
+      "id": "Flow_ProvideExchangeRateToBackendEnded",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "Task_ProvideExchangeRate",
+      "targetRef": "EndEvent_BackendEnded_3"
+    },
+    {
+      "id": "Flow_BackendStartedToEUPaymentAdapterPOSTCreate",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "StartEvent_BackendStarted_2",
+      "targetRef": "Task_EUPaymentAdapterPOSTCreate"
+    },
+    {
+      "id": "Flow_EUPaymentAdapterPOSTCreateToBackendEnded",
+      "type": "sequenceFlow",
+      "name": "",
+      "process": "Process_Backend",
+      "sourceRef": "Task_EUPaymentAdapterPOSTCreate",
+      "targetRef": "EndEvent_BackendEnded_2"
+    },
+    {
+      "id": "Message_FXQuote",
+      "type": "message",
+      "name": "FX quote received"
+    }
+  ]
+}

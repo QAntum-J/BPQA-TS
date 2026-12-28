@@ -1,0 +1,350 @@
+## 1. Description
+
+EU Domestic Payment is a payment type designed exclusively for transactions in which the debtor meets the EU country eligibility requirements and the creditor's bank account is identified by an IBAN belonging to a European Union (EU) member state.
+
+The geographical eligibility of the creditor is determined exclusively by the country code extracted from the creditor's IBAN.
+
+The creditor may reside in any country worldwide, including countries outside the European Union, provided that the creditor's IBAN identifies an EU member state.
+
+The creditor's residential address, country of residence and manually selected country must not influence the geographical eligibility of an EU Domestic Payment.
+
+The standard payment processing time, defined as the time between payment initiation and receipt of funds by the beneficiary, is typically one day.
+
+This payment type is primarily intended for commercial transactions between individual customers. It is subject to a fixed transaction fee determined by the debtor's country and a maximum transaction amount of EUR 10,000.
+
+### 1.1. Business Terminology
+
+| Term | Definition |
+| --- | --- |
+| Debtor | The individual initiating the payment. |
+| Creditor | The individual or entity receiving the payment. |
+| Beneficiary | An alternative term for the creditor. |
+| Debtor Country | The country associated with the debtor. |
+| Creditor Country | The country associated with the creditor's residential or business address. |
+| Creditor Account Country | The country identified by the first two characters of the creditor's IBAN. |
+| EU Member State | A country belonging to the European Union. |
+| Geographical Eligibility | The fulfilment of the country-related requirements applicable to EU Domestic Payment. |
+
+## 2. Business Requirements
+
+| Requirement ID | Requirement | Description |
+| --- | --- | --- |
+| BR-01 | Debtor Country Eligibility | The debtor's country must be a member of the European Union. |
+| BR-02 | Creditor Account Country Eligibility | The country identified by the creditor's IBAN must be a member of the European Union. |
+| BR-03 | Account Number Format | Both debtor and creditor account numbers must be provided in a valid IBAN format. |
+| BR-04 | Transaction Amount Limit | The transaction amount must not exceed EUR 10,000. |
+| BR-05 | Debtor Account Currency | The debtor's account may be denominated in a currency other than EUR. |
+| BR-06 | Creditor Account Currency | The creditor's account may be denominated in a currency other than EUR. |
+| BR-07 | Transaction Fee | The transaction fee must be determined based on the debtor's country. |
+| BR-08 | Payment Processing Availability | Payment processing must remain available during weekends and bank holidays. |
+| BR-09 | EUR Payment Processing Time | Payments in EUR must be processed instantly. |
+| BR-10 | Non-EUR Payment Processing Time | Payments in currencies other than EUR must be processed within a maximum of two days. |
+| BR-11 | Creditor Country Independence | The creditor's country of residence must not influence the geographical eligibility of the payment. |
+| BR-12 | Creditor Account Country Determination | The system must determine the creditor's account country exclusively from the first two characters of the creditor's valid IBAN. |
+| BR-13 | Creditor Country Mismatch | A discrepancy between the creditor's country and the creditor's account country must not prevent payment creation or processing. |
+| BR-14 | Missing Creditor Country | The absence of the creditor's country must not prevent payment creation or processing. |
+| BR-15 | Non-EU Creditor Account Restriction | EU Domestic Payment must be unavailable when the creditor's IBAN identifies a country outside the European Union, regardless of the creditor's country of residence. |
+
+### 2.1. Creditor Geographical Eligibility Rules
+
+The system must determine the geographical eligibility of the creditor exclusively through the following procedure:
+
+1. Validate the creditor's IBAN.
+2. Extract the country code from the first two characters of the IBAN.
+3. Verify whether the extracted country code corresponds to an EU member state.
+4. Determine the geographical eligibility of the creditor's account.
+
+The following information must be excluded from this eligibility assessment:
+
+- Creditor's country of residence.
+- Creditor's nationality.
+- Creditor's residential address.
+- Creditor's business address.
+- Country manually selected by the user.
+- Consistency between the creditor's address country and IBAN country.
+
+### 2.2. Creditor Geographical Eligibility Decision Table
+
+The following decision table assumes that all remaining business requirements are satisfied.
+
+| Rule ID | Creditor Country | Creditor IBAN Country | IBAN Valid | EU Domestic Payment Available |
+| --- | --- | --- | --- | --- |
+| DT-01 | EU | EU | Yes | Yes |
+| DT-02 | Non-EU | EU | Yes | Yes |
+| DT-03 | EU | Non-EU | Yes | No |
+| DT-04 | Non-EU | Non-EU | Yes | No |
+| DT-05 | Not provided | EU | Yes | Yes |
+| DT-06 | Not provided | Non-EU | Yes | No |
+| DT-07 | Any | Any | No | No |
+
+### 2.3. Business Examples
+
+| Creditor Country | Creditor IBAN Country | IBAN Prefix | Eligible |
+| --- | --- | --- | --- |
+| Germany | Germany | DE | Yes |
+| United Kingdom | Germany | DE | Yes |
+| United States | Poland | PL | Yes |
+| Japan | France | FR | Yes |
+| Poland | Switzerland | CH | No |
+| Germany | United Kingdom | GB | No |
+| United States | United Kingdom | GB | No |
+| Not provided | Germany | DE | Yes |
+
+## 3. User Stories
+
+### US-01 – Instant Payment in EUR
+
+**As an** individual banking customer,
+
+**I want to** initiate an EU Domestic Payment from an account denominated in EUR,
+
+**So that** I can pay a service provider instantly.
+
+### US-02 – Payment in a Non-EUR Currency
+
+**As an** individual banking customer,
+
+**I want to** initiate an EU Domestic Payment from an account denominated in PLN,
+
+**So that** I can pay a service provider using a currency other than EUR.
+
+### US-03 – Instant Payment During Weekends and Bank Holidays
+
+**As an** individual banking customer,
+
+**I want to** initiate an EU Domestic Payment from an account denominated in EUR during weekends or bank holidays,
+
+**So that** I can pay a service provider instantly regardless of the day of the week.
+
+### US-04 – Payment to a Creditor Residing Outside the EU
+
+**As an** individual banking customer,
+
+**I want to** initiate an EU Domestic Payment to a creditor residing outside the European Union who holds a bank account identified by an EU IBAN,
+
+**So that** I can use EU Domestic Payment regardless of the creditor's geographical location.
+
+### US-05 – Payment Without Creditor Country Information
+
+**As an** individual banking customer,
+
+**I want to** initiate an EU Domestic Payment without providing the creditor's country of residence,
+
+**So that** I can complete the payment using the creditor's valid EU IBAN.
+
+## 4. BDD Requirements
+
+### Background
+
+```
+Background:
+    Given the user is authenticated
+    And the user intends to create an EU Domestic Payment
+    And the debtor's country is an EU member state
+    And the user is on the Payment Creation page
+    And all mandatory payment details are valid unless specified otherwise
+```
+
+### Scenario 1 – EUR Transfer
+
+```
+Scenario: Payment between two EUR-denominated accounts
+
+    When the user selects a debtor account denominated in EUR
+    And the user provides a valid creditor IBAN identifying an EU member state
+    And the creditor account is denominated in EUR
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is displayed as an available payment type
+    And information about instant payment processing is displayed
+    And the user can create the payment
+```
+
+### Scenario 2 – Non-EUR Transfer (Debtor Account)
+
+```
+Scenario: Payment from a non-EUR account to a EUR account
+
+    When the user selects a debtor account denominated in a currency other than EUR
+    And the user provides a valid creditor IBAN identifying an EU member state
+    And the creditor account is denominated in EUR
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is displayed as an available payment type
+    And the estimated payment processing time is displayed
+    And the user can create the payment
+```
+
+### Scenario 3 – Non-EUR Transfer (Creditor Account)
+
+```
+Scenario: Payment from a EUR account to a non-EUR account
+
+    When the user selects a debtor account denominated in EUR
+    And the user provides a valid creditor IBAN identifying an EU member state
+    And the creditor account is denominated in a currency other than EUR
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is displayed as an available payment type
+    And the estimated payment processing time is displayed
+    And the user can create the payment
+```
+
+### Scenario 4 – Non-EUR Transfer (Both Accounts)
+
+```
+Scenario: Payment between two non-EUR accounts
+
+    When the user selects a debtor account denominated in a currency other than EUR
+    And the user provides a valid creditor IBAN identifying an EU member state
+    And the creditor account is denominated in a currency other than EUR
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is displayed as an available payment type
+    And the estimated payment processing time is displayed
+    And the user can create the payment
+```
+
+### Scenario 5 – Transaction Amount Limit Exceeded
+
+```
+Scenario: Transaction amount exceeds EUR 10,000
+
+    When the user selects a debtor account denominated in EUR
+    And the user provides a valid creditor IBAN identifying an EU member state
+    And the creditor account is denominated in EUR
+    And the user enters a transaction amount greater than EUR 10,000
+    Then EU Domestic Payment is not displayed as an available payment type
+    And the user cannot create an EU Domestic Payment
+```
+
+### Scenario 6 – Foreign Exchange (FX) Notification
+
+```
+Scenario: User is informed about the applicable foreign exchange calculation
+
+    When the user selects a debtor account denominated in a currency other than EUR
+    And the user provides a valid creditor IBAN identifying an EU member state
+    And the creditor account is denominated in EUR
+    And the user enters a transaction amount within the permitted limit
+    Then a notification containing the foreign exchange calculation is displayed
+    And the foreign exchange calculation remains valid for 2 minutes
+```
+
+### Scenario 7 – Non-EU Creditor with an EU Bank Account
+
+```
+Scenario: Creditor resides outside the EU and holds an EU bank account
+
+    When the user selects the United Kingdom as the creditor's country
+    And the user provides a valid German IBAN
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is displayed as an available payment type
+    And the user can create the payment
+    And the country mismatch does not prevent payment creation
+```
+
+### Scenario 8 – EU Creditor with a Non-EU Bank Account
+
+```
+Scenario: Creditor resides within the EU and holds a non-EU bank account
+
+    When the user selects Germany as the creditor's country
+    And the user provides a valid Swiss IBAN
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is not displayed as an available payment type
+    And the user cannot create an EU Domestic Payment
+```
+
+### Scenario 9 – Missing Creditor Country
+
+```
+Scenario: Creditor country is not provided
+
+    When the user leaves the creditor's country empty
+    And the user provides a valid German IBAN
+    And the user enters a transaction amount within the permitted limit
+    Then EU Domestic Payment is displayed as an available payment type
+    And the user can create the payment
+```
+
+### Scenario 10 – Creditor Country Modification
+
+```
+Scenario: Changing the creditor's country does not affect payment eligibility
+
+    Given the user has provided a valid German IBAN
+    And the user has selected Germany as the creditor's country
+    And EU Domestic Payment is available
+    When the user changes the creditor's country to the United Kingdom
+    Then EU Domestic Payment remains available
+    And the user can create the payment
+```
+
+### Scenario 11 – Creditor IBAN Modification
+
+```
+Scenario: Changing the creditor's IBAN affects payment eligibility
+
+    Given the user has provided a valid German IBAN
+    And the user has selected Germany as the creditor's country
+    And EU Domestic Payment is available
+    When the user replaces the German IBAN with a valid Swiss IBAN
+    Then EU Domestic Payment is no longer available
+    And the user cannot create an EU Domestic Payment
+```
+
+## 5. Technical Analysis
+
+### 5.1. Frontend Fields
+
+| Technical Field Name | Field Name | Component Type | Required | Validation |
+| --- | --- | --- | --- | --- |
+| Beneficiary Name | Beneficiary Name | Input Field | True | Maximum 40 characters |
+| From Account | From Account | Dropdown | True | Maximum 50 characters. Valid IBAN required. |
+| Beneficiary Account | To Account | Input Field / Dropdown (if saved) | True | Maximum 50 characters. Valid IBAN required. Account country must be derived from the IBAN. |
+| Beneficiary Address | Address | Input Field | False | Maximum 50 characters |
+| Beneficiary Country | Country | Dropdown | False | Must be selected from the available options. EU and non-EU countries are permitted. |
+| Amount | Amount | Input Field | True | Maximum 10 digits |
+| Currency | Currency | Dropdown | True | Must be selected from the available options |
+| Transaction Title | Transaction Title | Input Field | True | Maximum 25 characters |
+| Transaction Date | Transaction Date | Date Picker | True | Must not be a past date |
+| Transaction Type | Transaction Type and Fee | Card | True | Payment type availability determined by applicable business requirements |
+
+### 5.2. Example API Request (`POST /create`)
+
+The following example represents a payment to a creditor residing in the United Kingdom and holding a bank account identified by a German IBAN.
+
+The payment satisfies the creditor geographical eligibility requirements.
+
+```
+{
+  "payment": {
+    "debtor": {
+      "accountNumber": "PL61109010140000071219812874"
+    },
+    "beneficiary": {
+      "name": "John Smith",
+      "accountNumber": "DE89370400440532013000",
+      "address": {
+        "addressLine": "12 Baker Street, London",
+        "countryCode": "GB"
+      }
+    },
+    "transaction": {
+      "amount": "1250.00",
+      "currency": "EUR",
+      "transactionCurrency": "EUR",
+      "title": "Invoice 2026/123",
+      "executionDate": "2026-12-28",
+      "type": "EU-DOM-TRANSFER"
+    }
+  }
+}
+```
+
+### 5.3. API Field Responsibilities
+
+| JSON Path | Business Meaning | Used for Creditor Geographical Eligibility |
+| --- | --- | --- |
+| `payment.beneficiary.accountNumber` | Creditor IBAN | Yes |
+| `payment.beneficiary.address.countryCode` | Creditor address country | No |
+| `payment.beneficiary.address.addressLine` | Creditor address | No |
+| `payment.beneficiary.name` | Creditor name | No |
+| `payment.transaction.currency` | Transaction-related currency | No |
