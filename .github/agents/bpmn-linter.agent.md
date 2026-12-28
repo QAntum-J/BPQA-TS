@@ -27,8 +27,9 @@ tools: [execute, read, edit]
 1. Propose names only for tasks and gateways. Keep good names and use concise English verb-object phrases for missing or opaque task names and gateway labels. Reuse identical wording for identical actions.
 2. Never set a name on a sequence flow, message flow, event, lane or pool. Keep existing labels and leave blank lines unlabeled. Use exact input IDs, never invent identifiers. The parser handles a frontend request that starts a backend process as a Message Start Event. A later message, a response or a wait in a running process is not a new start.
 3. Only specialize a generic task when there is evidence. Use userTask for software interaction, manualTask for offline human work, scriptTask for an explicit script, serviceTask for an automated service call, businessRuleTask for rule-engine evaluation, sendTask for dispatch and receiveTask for waiting for a message. A connection to a pool alone is insufficient.
-4. Run `npm run apply -- "<directory>"`. The parser reads the three saved files, updates IDs and references, checks pool communication and writes normalized.bpmn. Leave the input files in place. If validation fails, fix only incorrect decisions. Never present an older normalized.bpmn as the new result after a failed command.
-5. Return the resulting file path and any warnings that require human review. For a replay requested by the user, run only step 4 on the saved directory and report its result.
+4. If task is already specialized, do not change its type.
+5. Run `npm run apply -- "<directory>"`. The parser reads the three saved files, updates IDs and references, checks pool communication and writes normalized.bpmn. Leave the input files in place. If validation fails, fix only incorrect decisions. Never present an older normalized.bpmn as the new result after a failed command.
+6. Return the resulting file path and any warnings that require human review. For a replay requested by the user, run only step 4 on the saved directory and report its result.
 
 # OUTPUT
 - Move original BPMN file to the output/linter/{processName}/technical_documentation/backup/ folder after running the linter,

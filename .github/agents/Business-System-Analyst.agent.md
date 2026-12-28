@@ -70,6 +70,7 @@ SequenceFlow schema: `SequenceFlow.schema.json`. (Path: <src\SequenceFlow.schema
 7. Synthesis 
   - Integrate evidence and BPMN analysis to form a coherent understanding of the system.
   - Identify gaps, inconsistencies, and ambiguities.
+  - Ignore findings related to the validation of the fields or error handling within the BPMN model if not modeled explicitly.
   - Summarize findings in a structured manner for QA handoff.
 
 8. User steps
