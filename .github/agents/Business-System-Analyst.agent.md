@@ -56,23 +56,27 @@ SequenceFlow schema: `SequenceFlow.schema.json`. (Path: <src\SequenceFlow.schema
   - Split compound requirements into separate outcomes when needed.
 
 5. Map evidence to BPMN
-  - Map evidence to BPMN IDs at the most specific level possible. 
+  - Map evidence to BPMN IDs.
   - Use task IDs for actions, gateway IDs for routing, flow IDs for branch conditions and event IDs for triggers or results. 
   - One requirement can support several outcomes. 
   - One outcome may cite several requirements.
 
 6. BPMN vs Evidence
 - Compare in both directions. 
-  - Check whether each documented obligation is represented.
-  - Check whether each modeled business decision or observable effect is supported.
-  - Preserve conflicting facts from both sources.
+  - Compare Business Documentation with the BPMN model.
+  - Business requirements and BPMN should be treated as complementary sources of truth, not 1:1 mappings. 
+  - Identify areas where the BPMN model provides additional clarity or detail beyond the business documentation.
+  - Highlight discrepancies and potential improvements in the BPMN model based on the business documentation.
+  - Look for mutually exclusive or conflicting information between the BPMN model and the business documentation.
 
 7. Synthesis 
   - Integrate evidence and BPMN analysis to form a coherent understanding of the system.
-  - Identify gaps, inconsistencies, and ambiguities.
-  - Ignore findings related to the validation of the fields or error handling within the BPMN model if not modeled explicitly.
+  - Focus on the overall system behavior and interactions rather than low-level implementation details.
+  - Avoid focusing on implementation-specific details unless they impact the overall system behavior.
+  - Ignore findings related to the validation of the fields or error handling within the BPMN model if not modeled explicitly, as these are low-level implementation details.
+  - Only if BPMN and Business documentation is mutually exclusive or conflicting, highlight the discrepancies and potential resolutions.
   - Summarize findings in a structured manner for QA handoff.
-
+  
 8. User steps
   - Describe each user action and the corresponding observable system response.
   - Link user steps to the relevant BPMN nodes and outcomes.
@@ -114,22 +118,16 @@ SequenceFlow schema: `SequenceFlow.schema.json`. (Path: <src\SequenceFlow.schema
 
 | Status     | Meaning                                                              | QA use                                                                      |
 | ---        | ---                                                                  | ---                                                                         | 
-| ALIGNED    | Sources agree on the relevant effect and condition.                  | Use the documented expectation for test design.                             |
 | CONFLICT   | Sources specify incompatible behavior under the same condition.      | Preserve both results. Request a decision before automating this assertion. |
-| DOC_ONLY   | An explicit obligation has no modeled equivalent.                    | Candidate for requirements-based testing. Do not claim a BPMN path exists.  |
-| MODEL_ONLY | An observable modeled behavior lacks documentary support.            | Review as observed design. Do not assume it is a business requirement.      |
 | AMBIGUOUS  | Evidence is partial, unclear or depends on an unresolved condition.  | Ask a targeted question. Do not infer a pass criterion.                     |
 
 - **Use null for an unavailable result and [] for absent relationships.**
-- **DOC_ONLY may reference a nearby task for context but must have modeledResult null.**
-- **For MODEL_ONLY use requirementRefs [] and expectedResult null.**
 - **For a purely technical node without a requirement, keep its graph entry without manufacturing a business outcome.**
 - **A BR, VR and BDD are separate source kinds even when they describe the same behavior.**
 
 - The main flow is the default analysis scope. 
 - Retain existing alternative and error routes in the graph. 
 - Do not analyze hypothetical exceptions as if they were modeled.
-- Flag them as non-blocking DOC_ONLY items when appropriate. 
 - Do not create a gap solely because a hypothetical exception was not modeled. 
 - A documented field constraint does not automatically require a separate gateway. 
 - Distinguish missing detail from an actual contradiction. 
