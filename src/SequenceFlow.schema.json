@@ -414,10 +414,7 @@
         },
         "status": {
           "enum": [
-            "ALIGNED",
             "CONFLICT",
-            "DOC_ONLY",
-            "MODEL_ONLY",
             "AMBIGUOUS"
           ]
         },
@@ -488,7 +485,6 @@
             "properties": {
               "status": {
                 "enum": [
-                  "ALIGNED",
                   "CONFLICT"
                 ]
               }
@@ -512,71 +508,6 @@
                   "minLength": 1
                 },
                 "minItems": 1
-              },
-              "bpmnRefs": {
-                "type": "array",
-                "uniqueItems": true,
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "minItems": 1
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "enum": [
-                  "DOC_ONLY"
-                ]
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "modeledResult": {
-                "type": "null"
-              },
-              "expectedResult": {
-                "type": "string",
-                "minLength": 1
-              },
-              "requirementRefs": {
-                "type": "array",
-                "uniqueItems": true,
-                "items": {
-                  "type": "string",
-                  "minLength": 1
-                },
-                "minItems": 1
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "status": {
-                "enum": [
-                  "MODEL_ONLY"
-                ]
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "expectedResult": {
-                "type": "null"
-              },
-              "modeledResult": {
-                "type": "string",
-                "minLength": 1
-              },
-              "requirementRefs": {
-                "maxItems": 0
               },
               "bpmnRefs": {
                 "type": "array",
